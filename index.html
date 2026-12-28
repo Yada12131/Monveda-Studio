@@ -11,11 +11,12 @@
     :root {
       --bg: #FAF7F6;
       --panel: #FFFFFF;
-      --border: #E8D9DC;
-      --rose: #C69FA5;
-      --rose-accent: #C28F97;
-      --charcoal: #2E2B2C;
-      --text-muted: #6E6568;
+      --border: #E8D5D7;
+      --rose: #C97178;
+      --rose-accent: #B35E65;
+      --gold: #C39C6B;
+      --charcoal: #2B1B1E;
+      --text-muted: #6E5D60;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -208,14 +209,21 @@
     <div class="field">
       <label>Fondo (Paleta Monveda)</label>
       <select id="bgStyle">
+        <option value="impact" selected>Alto Impacto (Rosa Terracota Vibrante)</option>
         <option value="stripes">Rayas Candy Stripes (Rosa Palo)</option>
         <option value="cream">Marfil / Crema (#FAF7F6)</option>
-        <option value="rose">Rosa Palo (#C69FA5 suave)</option>
+        <option value="rose">Rosa Palo (#C97178 suave)</option>
       </select>
     </div>
 
     <div class="field">
-      <label>Etiqueta Superior</label>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <label>Etiqueta Superior</label>
+        <button type="button" id="saveBadgeBtn" class="btn-remove" style="color:#A97B83; font-weight:700;">+ Guardar etiqueta</button>
+      </div>
+      <select id="savedBadgesSelect" style="margin-bottom:4px;">
+        <option value="">— Etiquetas guardadas en Turso —</option>
+      </select>
       <input type="text" id="badgeText" value="NUEVO EN MONVEDA" />
     </div>
 
@@ -255,6 +263,13 @@
       </select>
       <div id="ctaList" style="display:flex; flex-direction:column; gap:8px;"></div>
       <button type="button" class="btn-add" id="addCtaBtn">+ Agregar botón con enlace</button>
+      <div class="cta-item" style="margin-top:6px;">
+        <div class="cta-item-header"><span>Generador de Link WhatsApp</span></div>
+        <input type="text" id="waPhone" placeholder="Número (ej. 573205990782)" value="573205990782" />
+        <textarea id="waMsg" placeholder="Escribe el mensaje que llegará a WhatsApp...">Hola, vengo de Instagram 👋
+Quiero cotizar el paquete #2 &amp; envío</textarea>
+        <button type="button" class="btn-add" id="applyWaBtn">Aplicar link al Botón 1</button>
+      </div>
     </div>
 
     <div class="field">
@@ -314,7 +329,7 @@
     const state = {
       format: '4:5',
       template: 'producto',
-      bgStyle: 'stripes',
+      bgStyle: 'impact',
       ...presets.redvelvet,
       noteText: 'Nota: Pedidos con 24h de anticipación • Domicilios disponibles',
       ctas: [
@@ -357,38 +372,70 @@
     function buildLogoSvg(cx, cy, scale = 1) {
       return `
         <g id="Logo_Monveda" transform="translate(${cx}, ${cy}) scale(${scale})">
-          <circle cx="0" cy="0" r="88" fill="#FFFFFF" stroke="#C69FA5" stroke-width="2.5"/>
-          <circle cx="0" cy="0" r="81" fill="none" stroke="#C69FA5" stroke-width="1"/>
-          <path d="M0,-73 C-3,-77 -9,-75 -9,-70 C-9,-65 0,-60 0,-60 C0,-60 9,-65 9,-70 C9,-75 3,-77 0,-73 Z" fill="#C69FA5"/>
-          <g stroke="#2E2B2C" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="-22" y="-36" width="44" height="14" rx="2"/>
-            <rect x="-14" y="-48" width="28" height="12" rx="2"/>
-            <line x1="-6" y1="-48" x2="-6" y2="-54"/>
-            <line x1="6" y1="-48" x2="6" y2="-54"/>
-          </g>
-          <text x="-4" y="4" text-anchor="end" font-family="'Dancing Script', cursive" font-size="34" font-weight="700" fill="#2E2B2C">Mon</text>
-          <text x="0" y="4" text-anchor="start" font-family="'Playfair Display', serif" font-size="30" font-weight="700" fill="#C69FA5">VeDa</text>
-          <line x1="-58" y1="18" x2="-36" y2="18" stroke="#C69FA5" stroke-width="1.2"/>
-          <text x="0" y="21" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="8.5" font-weight="700" letter-spacing="2.2" fill="#2E2B2C">REPOSTERÍA</text>
-          <line x1="36" y1="18" x2="58" y2="18" stroke="#C69FA5" stroke-width="1.2"/>
-          <text x="0" y="40" text-anchor="middle" font-family="'Dancing Script', cursive" font-size="11" fill="#2E2B2C">Endulzamos tus momentos,</text>
-          <text x="0" y="52" text-anchor="middle" font-family="'Dancing Script', cursive" font-size="11" fill="#2E2B2C">creamos sonrisas</text>
-          <path d="M0,66 C-2.5,63 -7,64.5 -7,68 C-7,71.5 0,75 0,75 C0,75 7,71.5 7,68 C7,64.5 2.5,63 0,66 Z" fill="#C69FA5"/>
+          <defs>
+            <clipPath id="logoCircleClip">
+              <circle cx="0" cy="0" r="88"/>
+            </clipPath>
+          </defs>
+          <circle cx="0" cy="0" r="90" fill="#FFFFFF"/>
+          <image href="logo-monveda.jpg" x="-88" y="-88" width="176" height="176" preserveAspectRatio="xMidYMid slice" clip-path="url(#logoCircleClip)"/>
+        </g>
+      `;
+    }
+
+    function buildDefs(clipXml) {
+      return `
+        <defs>
+          ${clipXml}
+          <filter id="softShadow" x="-10%" y="-10%" width="125%" height="125%">
+            <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#2B1B1E" flood-opacity="0.12"/>
+          </filter>
+          <filter id="badgeShadow" x="-10%" y="-10%" width="125%" height="125%">
+            <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#2B1B1E" flood-opacity="0.15"/>
+          </filter>
+          <linearGradient id="roseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#D48188"/>
+            <stop offset="100%" stop-color="#B85F66"/>
+          </linearGradient>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#D6B485"/>
+            <stop offset="100%" stop-color="#B58B58"/>
+          </linearGradient>
+        </defs>
+      `;
+    }
+
+    function buildDecorations(w, h) {
+      return `
+        <g id="Decoracion_Boutique" opacity="0.55">
+          <!-- Destellos dorados -->
+          <path d="M95,160 L101,176 L117,182 L101,188 L95,204 L89,188 L73,182 L89,176 Z" fill="#C39C6B"/>
+          <path d="M${w-95},260 L${w-90},272 L${w-78},277 L${w-90},282 L${w-95},294 L${w-100},282 L${w-112},277 L${w-100},272 Z" fill="#C39C6B"/>
+          <!-- Corazones sutiles -->
+          <path d="M110,${h-240} C105,-5 95,-2 95,5 C95,12 110,20 110,20 C110,20 125,12 125,5 C125,-2 115,-5 110,${h-240} Z" fill="none"/>
+          <path d="M${w-110},140 C${w-115},134 ${w-125},136 ${w-125},143 C${w-125},150 ${w-110},158 ${w-110},158 C${w-110},158 ${w-95},150 ${w-95},143 C${w-95},136 ${w-105},134 ${w-110},140 Z" fill="#C97178" opacity="0.45"/>
         </g>
       `;
     }
 
     function buildBackground(w, h) {
+      if (state.bgStyle === 'impact') {
+        return `
+          <rect width="${w}" height="${h}" fill="url(#roseGrad)"/>
+          <circle cx="${w/2}" cy="${h*0.45}" r="${w*0.55}" fill="#FFFFFF" opacity="0.08"/>
+          <circle cx="${w/2}" cy="${h*0.45}" r="${w*0.38}" fill="#FFFFFF" opacity="0.08"/>
+        `;
+      }
       if (state.bgStyle === 'cream') {
         return `<rect width="${w}" height="${h}" fill="#FAF7F6"/>`;
       }
       if (state.bgStyle === 'rose') {
-        return `<rect width="${w}" height="${h}" fill="#F3E5E7"/>`;
+        return `<rect width="${w}" height="${h}" fill="#F6E6E8"/>`;
       }
       const stripeW = 90;
       let stripes = `<rect width="${w}" height="${h}" fill="#FAF7F6"/>`;
       for (let x = 0; x < w; x += stripeW * 2) {
-        stripes += `<rect x="${x}" y="0" width="${stripeW}" height="${h}" fill="#F3E5E7"/>`;
+        stripes += `<rect x="${x}" y="0" width="${stripeW}" height="${h}" fill="#F5E5E7"/>`;
       }
       return stripes;
     }
@@ -420,9 +467,9 @@
           ${valid.map((c, idx) => {
             const x = startX + idx * (btnW + gap);
             const isPrimary = idx === 0;
-            const fill = isPrimary ? '#2E2B2C' : '#FFFFFF';
-            const stroke = isPrimary ? 'none' : '#C69FA5';
-            const textFill = isPrimary ? '#FFFFFF' : '#2E2B2C';
+            const fill = isPrimary ? '#2B1B1E' : '#FFFFFF';
+            const stroke = isPrimary ? 'none' : '#C39C6B';
+            const textFill = isPrimary ? '#FFFFFF' : '#2B1B1E';
             const href = escapeXml(c.url.trim() || '#');
             return `
               <a href="${href}" target="_blank">
@@ -460,26 +507,26 @@
 
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  <defs>
-    <clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="36"/></clipPath>
-  </defs>
+  ${buildDefs(`<clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="36"/></clipPath>`)}
   <g id="Fondo">
     ${bgLayer}
-    <rect x="28" y="28" width="${w - 56}" height="${h - 56}" rx="28" fill="none" stroke="#C69FA5" stroke-width="3" opacity="0.65"/>
+    <rect x="26" y="26" width="${w - 52}" height="${h - 52}" rx="30" fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
+    <rect x="36" y="36" width="${w - 72}" height="${h - 72}" rx="24" fill="none" stroke="#C97178" stroke-width="1" opacity="0.5"/>
+    ${buildDecorations(w, h)}
   </g>
-  <g id="Foto_Producto">${buildPhoto(photoX, photoY, photoW, photoH, 'photoClip', 36)}</g>
+  <g id="Foto_Producto" filter="url(#softShadow)">${buildPhoto(photoX, photoY, photoW, photoH, 'photoClip', 36)}</g>
   <g id="Textos">
-    <g id="Etiqueta_Superior">
-      <rect x="${w/2 - 230}" y="${badgeY - 36}" width="460" height="52" rx="26" fill="#C69FA5"/>
+    <g id="Etiqueta_Superior" filter="url(#badgeShadow)">
+      <rect x="${w/2 - 230}" y="${badgeY - 36}" width="460" height="52" rx="26" fill="url(#roseGrad)"/>
       <text x="${w/2}" y="${badgeY}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="21" font-weight="700" letter-spacing="2.5" fill="#FFFFFF">${escapeXml(state.badgeText)}</text>
     </g>
     <g id="Titulo_Principal">
       <text x="${w/2}" y="${titleY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="74" font-weight="700" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linejoin="round">${escapeXml(state.titleText)}</text>
-      <text x="${w/2}" y="${titleY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="74" font-weight="700" fill="#2E2B2C">${escapeXml(state.titleText)}</text>
+      <text x="${w/2}" y="${titleY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="74" font-weight="700" fill="#2B1B1E">${escapeXml(state.titleText)}</text>
     </g>
     <g id="Precio_Destacado">
       <text x="${w/2}" y="${priceY}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="82" font-weight="800" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linejoin="round">${escapeXml(state.priceText)}</text>
-      <text x="${w/2}" y="${priceY}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="82" font-weight="800" fill="#C69FA5">${escapeXml(state.priceText)}</text>
+      <text x="${w/2}" y="${priceY}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="82" font-weight="800" fill="#C97178">${escapeXml(state.priceText)}</text>
     </g>
     <g id="Descripcion">${descSvg}</g>
     ${buildCtaButtons(75, ctaY, w - 380)}
@@ -507,12 +554,10 @@
 
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  <defs>
-    <clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="24"/></clipPath>
-  </defs>
-  <g id="Fondo">${bgLayer}</g>
-  <g id="Tarjeta_Editorial">
-    <rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="36" fill="#FFFFFF" stroke="#C69FA5" stroke-width="3"/>
+  ${buildDefs(`<clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="24"/></clipPath>`)}
+  <g id="Fondo">${bgLayer}${buildDecorations(w, h)}</g>
+  <g id="Tarjeta_Editorial" filter="url(#softShadow)">
+    <rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="36" fill="#FFFFFF" stroke="url(#goldGrad)" stroke-width="3"/>
   </g>
   <g id="Foto_Producto">${buildPhoto(photoX, photoY, photoW, photoH, 'photoClip', 24)}</g>
   <g id="Textos">
@@ -525,7 +570,7 @@
     </g>
     <g id="Descripcion">${descSvg}</g>
     <g id="Sello_Precio" transform="translate(${cardX + cardW - 75}, ${photoY + photoH - 20})">
-      <circle cx="0" cy="0" r="88" fill="#C69FA5" stroke="#FFFFFF" stroke-width="8"/>
+      <circle cx="0" cy="0" r="88" fill="#C97178" stroke="#FFFFFF" stroke-width="8"/>
       <text x="0" y="12" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="36" font-weight="800" fill="#FFFFFF">${escapeXml(state.priceText)}</text>
     </g>
     ${buildCtaButtons(cardX, h - 125, w - 380)}
@@ -550,14 +595,13 @@
 
       return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  <defs>
-    <clipPath id="archClip"><path d="${archPath}"/></clipPath>
-  </defs>
+  ${buildDefs(`<clipPath id="archClip"><path d="${archPath}"/></clipPath>`)}
   <g id="Fondo">
     ${bgLayer}
-    <rect x="36" y="36" width="${w - 72}" height="${h - 72}" rx="20" fill="none" stroke="#C69FA5" stroke-width="2"/>
+    <rect x="36" y="36" width="${w - 72}" height="${h - 72}" rx="20" fill="none" stroke="url(#goldGrad)" stroke-width="2.5"/>
+    ${buildDecorations(w, h)}
   </g>
-  <g id="Foto_Producto">
+  <g id="Foto_Producto" filter="url(#softShadow)">
     ${state.photoDataUrl
       ? `<image href="${state.photoDataUrl}" x="${archX}" y="${archY}" width="${archW}" height="${archH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#archClip)"/>`
       : `<path d="${archPath}" fill="#FFFFFF" stroke="#C69FA5" stroke-width="4" stroke-dasharray="12 10"/>
@@ -566,10 +610,10 @@
     <path d="${archPath}" fill="none" stroke="#C69FA5" stroke-width="5"/>
   </g>
   <g id="Textos">
-    <text x="${w/2}" y="${isStory ? 180 : 115}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="4" fill="#C69FA5">${escapeXml(state.badgeText)}</text>
-    <text x="${w/2}" y="${infoY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="64" font-weight="700" fill="#2E2B2C">${escapeXml(state.titleText)}</text>
+    <text x="${w/2}" y="${isStory ? 180 : 115}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="4" fill="#C97178">${escapeXml(state.badgeText)}</text>
+    <text x="${w/2}" y="${infoY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="64" font-weight="700" fill="#2B1B1E">${escapeXml(state.titleText)}</text>
     ${descSvg}
-    <text x="${w/2}" y="${infoY + 160}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="54" font-weight="800" fill="#C69FA5">${escapeXml(state.priceText)}</text>
+    <text x="${w/2}" y="${infoY + 160}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="54" font-weight="800" fill="#C39C6B">${escapeXml(state.priceText)}</text>
     ${buildCtaButtons(75, h - 125, w - 380)}
     ${buildNote(75, h - 52)}
   </g>
@@ -620,6 +664,20 @@
     document.getElementById('addCtaBtn').addEventListener('click', () => {
       if (state.ctas.length >= 3) return;
       state.ctas.push({ label: 'Ver Catálogo', url: 'https://www.instagram.com/monveda.reposteria/' });
+      renderCtaInputs();
+      render();
+    });
+
+    document.getElementById('applyWaBtn').addEventListener('click', () => {
+      const phone = document.getElementById('waPhone').value.replace(/\D/g, '');
+      const msg = document.getElementById('waMsg').value;
+      if (!phone) return;
+      const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+      if (!state.ctas.length) {
+        state.ctas.push({ label: 'Pedir por WhatsApp', url: waUrl });
+      } else {
+        state.ctas[0].url = waUrl;
+      }
       renderCtaInputs();
       render();
     });
@@ -746,6 +804,10 @@
           label TEXT,
           url TEXT
         )`);
+        await tursoQuery(`CREATE TABLE IF NOT EXISTS saved_badges (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          badge TEXT UNIQUE
+        )`);
         await loadSavedFromTurso();
         await loadSavedTitlesAndCtas();
         setTursoIndicator(true, 'Conectado a Turso (en tiempo real)');
@@ -812,7 +874,39 @@
         opt.textContent = `${c.label} (${c.url})`;
         ctaSel.appendChild(opt);
       });
+
+      const badgesRes = await tursoQuery('SELECT badge FROM saved_badges ORDER BY id DESC LIMIT 50');
+      const badgeSel = document.getElementById('savedBadgesSelect');
+      badgeSel.innerHTML = '<option value="">— Etiquetas guardadas en Turso —</option>';
+      (badgesRes?.rows || []).forEach(r => {
+        const b = r[0]?.value ?? '';
+        if (!b) return;
+        const opt = document.createElement('option');
+        opt.value = b;
+        opt.textContent = b;
+        badgeSel.appendChild(opt);
+      });
     }
+
+    document.getElementById('savedBadgesSelect').addEventListener('change', e => {
+      if (!e.target.value) return;
+      state.badgeText = e.target.value;
+      document.getElementById('badgeText').value = e.target.value;
+      render();
+    });
+
+    document.getElementById('saveBadgeBtn').addEventListener('click', async () => {
+      const b = state.badgeText.trim();
+      if (!b) return;
+      const statusEl = document.getElementById('tursoStatus');
+      try {
+        await tursoQuery('INSERT OR IGNORE INTO saved_badges (badge) VALUES (?)', [b]);
+        await loadSavedTitlesAndCtas();
+        statusEl.textContent = `Etiqueta "${b}" guardada en Turso.`;
+      } catch (err) {
+        statusEl.textContent = 'Error al guardar etiqueta: ' + err.message;
+      }
+    });
 
     document.getElementById('savedTitlesSelect').addEventListener('change', e => {
       if (!e.target.value) return;
