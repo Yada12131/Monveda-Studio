@@ -501,9 +501,21 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       if (state.photoDataUrl) {
         return `<image href="${state.photoDataUrl}" x="${x}" y="${y}" width="${pw}" height="${ph}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>`;
       }
+      const cx = x + pw / 2;
+      const cy = y + ph / 2;
       return `
-        <rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="${rx}" fill="#FFFFFF" stroke="#C69FA5" stroke-width="4" stroke-dasharray="14 10"/>
-        <text x="${x + pw/2}" y="${y + ph/2}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="24" font-weight="600" fill="#C69FA5">Sube aquí la foto del postre</text>
+        <rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="${rx}" fill="#FAF7F6" stroke="#C39C6B" stroke-width="4" stroke-dasharray="14 10"/>
+        <g transform="translate(${cx}, ${cy - 20})" opacity="0.9">
+          <ellipse cx="0" cy="70" rx="110" ry="18" fill="#E8D5D7"/>
+          <rect x="-85" y="10" width="170" height="58" rx="12" fill="#C97178"/>
+          <path d="M-85,22 Q-60,42 -35,22 T15,22 T65,22 L85,22 L85,10 Q0,0 -85,10 Z" fill="#FFFFFF"/>
+          <rect x="-58" y="-32" width="116" height="44" rx="10" fill="#D48188"/>
+          <path d="M-58,-20 Q-35,-4 -12,-20 T34,-20 L58,-20 L58,-32 Q0,-40 -58,-32 Z" fill="#FAF7F6"/>
+          <circle cx="0" cy="-46" r="14" fill="#C39C6B"/>
+          <circle cx="-22" cy="-38" r="9" fill="#C97178"/>
+          <circle cx="22" cy="-38" r="9" fill="#C97178"/>
+        </g>
+        <text x="${cx}" y="${cy + 110}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="700" fill="#2B1B1E">Sube aquí la foto real de tu postre</text>
       `;
     }
 
