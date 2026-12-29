@@ -281,7 +281,10 @@
     <div class="field">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <label>Llamados a la acción (con hipervínculo)</label>
-        <button type="button" id="saveCtasBtn" class="btn-remove" style="color:#A97B83; font-weight:700;">+ Guardar botones</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" id="saveCtasBtn" class="btn-remove" style="color:#B35E65; font-weight:700;">+ Guardar</button>
+          <button type="button" id="deleteCtaSavedBtn" class="btn-remove" style="color:#6E5D60;">Eliminar</button>
+        </div>
       </div>
       <select id="savedCtasSelect" style="margin-bottom:4px;">
         <option value="">— Usar botón guardado en Turso —</option>
@@ -1087,14 +1090,14 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         titleSel.appendChild(opt);
       });
 
-      const ctasRes = await tursoQuery('SELECT label, url FROM saved_ctas ORDER BY id DESC LIMIT 50');
+      const ctasRes = await tursoQuery('SELECT id, label, url FROM saved_ctas ORDER BY id DESC LIMIT 50');
       const ctaSel = document.getElementById('savedCtasSelect');
       ctaSel.innerHTML = '<option value="">— Usar botón guardado en Turso —</option>';
-      savedCtasCache = (ctasRes?.rows || []).map(r => ({ label: r[0]?.value ?? '', url: r[1]?.value ?? '' }));
+      savedCtasCache = (ctasRes?.rows || []).map(r => ({ id: r[0]?.value ?? '', label: r[1]?.value ?? '', url: r[2]?.value ?? '' }));
       savedCtasCache.forEach((c, idx) => {
         const opt = document.createElement('option');
         opt.value = String(idx);
-        opt.textContent = `${c.label} (${c.url})`;
+        opt.textContent = `${c.label} (${c.url.slice(0, 35)}${c.url.length > 35 ? '...' : ''})`;
         ctaSel.appendChild(opt);
       });
 
@@ -1211,10 +1214,24 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       if (e.target.value === '' || state.ctas.length >= 3) return;
       const item = savedCtasCache[Number(e.target.value)];
       if (!item) return;
-      state.ctas.push({ ...item });
+      state.ctas.push({ label: item.label, url: item.url });
       renderCtaInputs();
       render();
-      e.target.value = '';
+    });
+
+    document.getElementById('deleteCtaSavedBtn').addEventListener('click', async () => {
+      const idx = document.getElementById('savedCtasSelect').value;
+      if (idx === '') return;
+      const item = savedCtasCache[Number(idx)];
+      if (!item?.id) return;
+      const statusEl = document.getElementById('tursoStatus');
+      try {
+        await tursoQuery('DELETE FROM saved_ctas WHERE id = ?', [item.id]);
+        await loadSavedTitlesAndCtas();
+        statusEl.textContent = `Botón "${item.label}" eliminado de Turso.`;
+      } catch (err) {
+        statusEl.textContent = 'Error al eliminar botón: ' + err.message;
+      }
     });
 
     document.getElementById('saveCtasBtn').addEventListener('click', async () => {
