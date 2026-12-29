@@ -1123,10 +1123,20 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         message: r[3]?.value ?? ''
       }));
       window.savedWaCache.forEach((wItem, idx) => {
+        const label = wItem.name ? wItem.name : `${wItem.phone}: ${wItem.message.slice(0, 24)}...`;
         const opt = document.createElement('option');
         opt.value = String(idx);
-        opt.textContent = wItem.name ? wItem.name : `${wItem.phone}: ${wItem.message.slice(0, 24)}...`;
+        opt.textContent = label;
         waSel.appendChild(opt);
+
+        // También disponible en el selector de Llamados a la acción para agregarlo como Botón 1/2/3
+        const waUrl = `https://wa.me/${wItem.phone}?text=${encodeURIComponent(wItem.message)}`;
+        const ctaIdx = savedCtasCache.length;
+        savedCtasCache.push({ label: wItem.name || 'Pedir por WhatsApp', url: waUrl });
+        const ctaOpt = document.createElement('option');
+        ctaOpt.value = String(ctaIdx);
+        ctaOpt.textContent = `WhatsApp: ${label}`;
+        ctaSel.appendChild(ctaOpt);
       });
     }
 
