@@ -231,15 +231,18 @@
       </div>
     </div>
 
-    <div class="field">
-      <label>Fondo (Paleta Monveda)</label>
-      <select id="bgStyle">
-        <option value="impact" selected>Alto Impacto (Rosa Terracota Vibrante)</option>
-        <option value="stripes">Rayas Candy Stripes (Rosa Palo)</option>
-        <option value="cream">Marfil / Crema (#FAF7F6)</option>
-        <option value="rose">Rosa Palo (#C97178 suave)</option>
-      </select>
-    </div>
+      <div class="field">
+        <label>Fondo (Paleta Monveda)</label>
+        <select id="bgStyle">
+          <option value="impact" selected>Alto Impacto (Rosa Terracota Vibrante)</option>
+          <option value="chocolate">Gourmet Oscuro (Café + Dorado)</option>
+          <option value="gold_luxe">Dorado Luxe (Dorado + Terracota)</option>
+          <option value="bicolor">Bicolor Diagonal (Terracota + Crema)</option>
+          <option value="stripes">Rayas Candy Stripes (Rosa Palo)</option>
+          <option value="cream">Marfil / Crema (#FAF7F6)</option>
+          <option value="rose">Rosa Palo (#C97178 suave)</option>
+        </select>
+      </div>
 
     <div class="field">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -466,6 +469,25 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
     }
 
     function buildBackground(w, h) {
+      if (state.bgStyle === 'chocolate') {
+        return `
+          <rect width="${w}" height="${h}" fill="#2B1B1E"/>
+          <circle cx="${w/2}" cy="${h*0.45}" r="${w*0.55}" fill="#C39C6B" opacity="0.14"/>
+          <circle cx="${w/2}" cy="${h*0.45}" r="${w*0.35}" fill="#C97178" opacity="0.12"/>
+        `;
+      }
+      if (state.bgStyle === 'gold_luxe') {
+        return `
+          <rect width="${w}" height="${h}" fill="url(#goldGrad)"/>
+          <circle cx="${w/2}" cy="${h*0.45}" r="${w*0.52}" fill="#FFFFFF" opacity="0.15"/>
+        `;
+      }
+      if (state.bgStyle === 'bicolor') {
+        return `
+          <rect width="${w}" height="${h}" fill="#FAF7F6"/>
+          <polygon points="0,0 ${w},0 ${w},${h*0.48} 0,${h*0.62}" fill="url(#roseGrad)"/>
+        `;
+      }
       if (state.bgStyle === 'impact') {
         const cx = w / 2;
         const cy = h * 0.45;
