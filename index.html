@@ -505,6 +505,11 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
           <circle cx="${w-175}" cy="182" r="4" fill="#C39C6B" opacity="0.65"/>
           <!-- Corazón sutil -->
           <path d="M${w-110},125 C${w-116},118 ${w-128},121 ${w-128},129 C${w-128},137 ${w-110},146 ${w-110},146 C${w-110},146 ${w-92},137 ${w-92},129 C${w-92},121 ${w-104},118 ${w-110},125 Z" fill="#FFFFFF" opacity="0.35"/>
+          <!-- Esquinas ornamentales -->
+          <path d="M46,110 L46,46 L110,46" fill="none" stroke="${state.accentLineColor}" stroke-width="5" stroke-linecap="round"/>
+          <path d="M${w-46},110 L${w-46},46 L${w-110},46" fill="none" stroke="${state.accentLineColor}" stroke-width="5" stroke-linecap="round"/>
+          <path d="M46,${h-110} L46,${h-46} L110,${h-46}" fill="none" stroke="${state.accentLineColor}" stroke-width="5" stroke-linecap="round"/>
+          <path d="M${w-46},${h-110} L${w-46},${h-46} L${w-110},${h-46}" fill="none" stroke="${state.accentLineColor}" stroke-width="5" stroke-linecap="round"/>
         </g>
       `;
     }
