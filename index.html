@@ -202,6 +202,9 @@
           <option value="producto">1. Clásico Sticker</option>
           <option value="promo">2. Tarjeta Editorial</option>
           <option value="vitrina">3. Vitrina Arco</option>
+          <option value="polaroid">4. Polaroid Boutique</option>
+          <option value="menu">5. Menú / Sabores</option>
+          <option value="explosivo">6. Promo Explosiva</option>
         </select>
       </div>
     </div>
@@ -577,6 +580,123 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
     ${buildNote(cardX, h - 52)}
   </g>
   ${buildLogoSvg(w - 165, h - 180, 1.3)}
+</svg>`;
+      }
+
+      // PLANTILLA 4: POLAROID BOUTIQUE
+      if (state.template === 'polaroid') {
+        const polW = 740;
+        const polH = isStory ? 860 : (isSquare ? 520 : 680);
+        const polX = (w - polW) / 2;
+        const polY = isStory ? 340 : 190;
+        const imgPad = 36;
+        const imgH = polH - 150;
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+  ${buildDefs(`<clipPath id="polClip"><rect x="${polX + imgPad}" y="${polY + imgPad}" width="${polW - imgPad*2}" height="${imgH}" rx="12"/></clipPath>`)}
+  <g id="Fondo">
+    ${bgLayer}
+    ${buildDecorations(w, h)}
+  </g>
+  <g id="Polaroid" transform="rotate(-2 ${w/2} ${polY + polH/2})" filter="url(#softShadow)">
+    <rect x="${polX}" y="${polY}" width="${polW}" height="${polH}" rx="16" fill="#FFFFFF" stroke="#E8D5D7" stroke-width="2"/>
+    <!-- Cinta adhesiva superior -->
+    <rect x="${w/2 - 90}" y="${polY - 22}" width="180" height="44" rx="4" fill="url(#goldGrad)" opacity="0.85"/>
+    ${state.photoDataUrl
+      ? `<image href="${state.photoDataUrl}" x="${polX + imgPad}" y="${polY + imgPad}" width="${polW - imgPad*2}" height="${imgH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#polClip)"/>`
+      : `<rect x="${polX + imgPad}" y="${polY + imgPad}" width="${polW - imgPad*2}" height="${imgH}" rx="12" fill="#FAF7F6" stroke="#C97178" stroke-width="3" stroke-dasharray="12 8"/>
+         <text x="${w/2}" y="${polY + imgPad + imgH/2}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="24" font-weight="600" fill="#C97178">Sube aquí la foto del postre</text>`
+    }
+    <text x="${w/2}" y="${polY + polH - 52}" text-anchor="middle" font-family="'Dancing Script', cursive" font-size="48" font-weight="700" fill="#2B1B1E">${escapeXml(state.titleText)}</text>
+  </g>
+  <g id="Textos">
+    <g id="Etiqueta_Superior" filter="url(#badgeShadow)">
+      <rect x="${w/2 - 220}" y="${isStory ? 180 : 75}" width="440" height="50" rx="25" fill="#2B1B1E"/>
+      <text x="${w/2}" y="${isStory ? 212 : 107}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="2.5" fill="#FFFFFF">${escapeXml(state.badgeText)}</text>
+    </g>
+    <g id="Sello_Precio" transform="translate(${polX + polW - 40}, ${polY + 40})" filter="url(#badgeShadow)">
+      <circle cx="0" cy="0" r="82" fill="url(#roseGrad)" stroke="#FFFFFF" stroke-width="6"/>
+      <text x="0" y="12" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="34" font-weight="800" fill="#FFFFFF">${escapeXml(state.priceText)}</text>
+    </g>
+    <g id="Descripcion">
+      ${descLines.map((line, i) => `<text x="${w/2}" y="${polY + polH + 65 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="600" fill="#2B1B1E">${escapeXml(line)}</text>`).join('')}
+    </g>
+    ${buildCtaButtons(75, h - 130, w - 380)}
+    ${buildNote(75, h - 55)}
+  </g>
+  ${buildLogoSvg(w - 165, h - 180, 1.3)}
+</svg>`;
+      }
+
+      // PLANTILLA 5: MENÚ / SABORES
+      if (state.template === 'menu') {
+        const cx = w / 2;
+        const cy = isStory ? 620 : (isSquare ? 430 : 480);
+        const r = isStory ? 270 : (isSquare ? 190 : 230);
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+  ${buildDefs(`<clipPath id="circleClip"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>`)}
+  <g id="Fondo">
+    ${bgLayer}
+    <rect x="40" y="40" width="${w - 80}" height="${h - 80}" rx="32" fill="#FFFFFF" opacity="0.92" filter="url(#softShadow)"/>
+    <rect x="52" y="52" width="${w - 104}" height="${h - 104}" rx="24" fill="none" stroke="url(#goldGrad)" stroke-width="2.5"/>
+  </g>
+  <g id="Foto_Producto" filter="url(#softShadow)">
+    <circle cx="${cx}" cy="${cy}" r="${r + 12}" fill="none" stroke="url(#goldGrad)" stroke-width="4"/>
+    ${state.photoDataUrl
+      ? `<image href="${state.photoDataUrl}" x="${cx - r}" y="${cy - r}" width="${r*2}" height="${r*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#circleClip)"/>`
+      : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FAF7F6" stroke="#C97178" stroke-width="3" stroke-dasharray="12 8"/>
+         <text x="${cx}" y="${cy}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="600" fill="#C97178">Foto del postre</text>`
+    }
+  </g>
+  <g id="Textos">
+    <text x="${cx}" y="${isStory ? 210 : 125}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="4" fill="#C97178">${escapeXml(state.badgeText)}</text>
+    <text x="${cx}" y="${isStory ? 285 : 195}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="64" font-weight="700" fill="#2B1B1E">${escapeXml(state.titleText)}</text>
+    ${descLines.map((line, i) => `<text x="${cx}" y="${cy + r + 70 + i * 34}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="23" font-weight="600" fill="#2B1B1E">${escapeXml(line)}</text>`).join('')}
+    <rect x="${cx - 140}" y="${cy + r + 175}" width="280" height="68" rx="34" fill="url(#roseGrad)" filter="url(#badgeShadow)"/>
+    <text x="${cx}" y="${cy + r + 221}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="40" font-weight="800" fill="#FFFFFF">${escapeXml(state.priceText)}</text>
+    ${buildCtaButtons(75, h - 135, w - 380)}
+    ${buildNote(75, h - 62)}
+  </g>
+  ${buildLogoSvg(w - 165, h - 180, 1.25)}
+</svg>`;
+      }
+
+      // PLANTILLA 6: PROMO EXPLOSIVA (SCROLL-STOPPER)
+      if (state.template === 'explosivo') {
+        const photoW = 820;
+        const photoH = isStory ? 760 : (isSquare ? 420 : 560);
+        const photoX = (w - photoW) / 2;
+        const photoY = isStory ? 410 : 270;
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+  ${buildDefs(`<clipPath id="expClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="40"/></clipPath>`)}
+  <g id="Fondo">
+    ${bgLayer}
+    <circle cx="${w/2}" cy="${photoY + photoH/2}" r="420" fill="#FFFFFF" opacity="0.16"/>
+    ${buildDecorations(w, h)}
+  </g>
+  <g id="Foto_Producto" filter="url(#softShadow)">
+    ${buildPhoto(photoX, photoY, photoW, photoH, 'expClip', 40)}
+    <rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="40" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+  </g>
+  <g id="Textos">
+    <g transform="rotate(-2 ${w/2} 110)" filter="url(#badgeShadow)">
+      <rect x="${w/2 - 260}" y="${isStory ? 160 : 75}" width="520" height="58" rx="12" fill="url(#goldGrad)"/>
+      <text x="${w/2}" y="${isStory ? 198 : 113}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="24" font-weight="800" letter-spacing="3" fill="#2B1B1E">${escapeXml(state.badgeText)}</text>
+    </g>
+    <text x="${w/2}" y="${isStory ? 330 : 215}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="78" font-weight="700" fill="none" stroke="#2B1B1E" stroke-width="16" stroke-linejoin="round">${escapeXml(state.titleText)}</text>
+    <text x="${w/2}" y="${isStory ? 330 : 215}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="78" font-weight="700" fill="#FFFFFF">${escapeXml(state.titleText)}</text>
+    <g transform="translate(${w - 170}, ${photoY + 30}) rotate(6)" filter="url(#badgeShadow)">
+      <rect x="-125" y="-48" width="250" height="96" rx="48" fill="#2B1B1E" stroke="#FFFFFF" stroke-width="6"/>
+      <text x="0" y="14" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="44" font-weight="800" fill="#FFFFFF">${escapeXml(state.priceText)}</text>
+    </g>
+    ${descLines.map((line, i) => `<text x="${w/2}" y="${photoY + photoH + 62 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">${escapeXml(line)}</text>`).join('')}
+    ${buildCtaButtons(75, h - 135, w - 380)}
+    ${buildNote(75, h - 62)}
+  </g>
+  ${buildLogoSvg(w - 165, h - 180, 1.35)}
 </svg>`;
       }
 
