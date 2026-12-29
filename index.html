@@ -857,9 +857,13 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
   ${buildDefs(`<clipPath id="varClip"><rect x="${pX}" y="${pY}" width="${pW}" height="${pH}" rx="${v.frame === 'circle' ? 390 : (v.frame === 'capsule' ? 200 : 28)}"/></clipPath>`)}
   <g id="Fondo">
     ${bgLayer}
+    <circle cx="${w/2}" cy="${pY + pH/2}" r="${pW*0.65}" fill="url(#glowGrad)"/>
     ${v.cardBg !== 'none' ? `<rect x="44" y="44" width="${w - 88}" height="${h - 88}" rx="34" fill="${v.cardBg}" filter="url(#softShadow)"/>` : ''}
     <rect x="28" y="28" width="${w - 56}" height="${h - 56}" rx="32" fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
     ${buildDecorations(w, h)}
+  </g>
+  <g id="Marco_Trasero" transform="rotate(${v.rotate - 2.5} ${w/2} ${pY + pH/2})" filter="url(#softShadow)">
+    <rect x="${pX - 10}" y="${pY - 10}" width="${pW + 20}" height="${pH + 20}" rx="${v.frame === 'circle' ? 390 : 34}" fill="url(#goldGrad)"/>
   </g>
   <g id="Foto_Producto" transform="rotate(${v.rotate} ${w/2} ${pY + pH/2})" filter="url(#softShadow)">
     ${buildPhoto(pX, pY, pW, pH, 'varClip', v.frame === 'circle' ? 390 : 28)}
