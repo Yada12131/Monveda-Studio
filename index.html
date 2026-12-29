@@ -445,23 +445,42 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
 
     function buildDecorations(w, h) {
       return `
-        <g id="Decoracion_Boutique" opacity="0.55">
-          <!-- Destellos dorados -->
-          <path d="M95,160 L101,176 L117,182 L101,188 L95,204 L89,188 L73,182 L89,176 Z" fill="#C39C6B"/>
-          <path d="M${w-95},260 L${w-90},272 L${w-78},277 L${w-90},282 L${w-95},294 L${w-100},282 L${w-112},277 L${w-100},272 Z" fill="#C39C6B"/>
-          <!-- Corazones sutiles -->
-          <path d="M110,${h-240} C105,-5 95,-2 95,5 C95,12 110,20 110,20 C110,20 125,12 125,5 C125,-2 115,-5 110,${h-240} Z" fill="none"/>
-          <path d="M${w-110},140 C${w-115},134 ${w-125},136 ${w-125},143 C${w-125},150 ${w-110},158 ${w-110},158 C${w-110},158 ${w-95},150 ${w-95},143 C${w-95},136 ${w-105},134 ${w-110},140 Z" fill="#C97178" opacity="0.45"/>
+        <g id="Decoracion_Boutique">
+          <!-- Onda superior tipo glaseado -->
+          <path d="M0,0 L${w},0 L${w},95 Q${w*0.75},145 ${w*0.5},95 T0,95 Z" fill="#FFFFFF" opacity="0.14"/>
+          <!-- Onda inferior -->
+          <path d="M0,${h} L${w},${h} L${w},${h-110} Q${w*0.75},${h-160} ${w*0.5},${h-110} T0,${h-110} Z" fill="#2B1B1E" opacity="0.08"/>
+          <!-- Destellos dorados grandes y pequeños -->
+          <path d="M95,160 L103,180 L123,188 L103,196 L95,216 L87,196 L67,188 L87,180 Z" fill="#C39C6B" opacity="0.85"/>
+          <path d="M${w-95},250 L${w-88},266 L${w-72},273 L${w-88},280 L${w-95},296 L${w-102},280 L${w-118},273 L${w-102},266 Z" fill="#C39C6B" opacity="0.85"/>
+          <path d="M120,${h-260} L125,${h-248} L137,${h-243} L125,${h-238} L120,${h-226} L115,${h-238} L103,${h-243} L115,${h-248} Z" fill="#C39C6B" opacity="0.75"/>
+          <!-- Lunares decorativos -->
+          <circle cx="150" cy="130" r="6" fill="#FFFFFF" opacity="0.45"/>
+          <circle cx="175" cy="148" r="4" fill="#C39C6B" opacity="0.65"/>
+          <circle cx="${w-150}" cy="160" r="7" fill="#FFFFFF" opacity="0.45"/>
+          <circle cx="${w-175}" cy="182" r="4" fill="#C39C6B" opacity="0.65"/>
+          <!-- Corazón sutil -->
+          <path d="M${w-110},125 C${w-116},118 ${w-128},121 ${w-128},129 C${w-128},137 ${w-110},146 ${w-110},146 C${w-110},146 ${w-92},137 ${w-92},129 C${w-92},121 ${w-104},118 ${w-110},125 Z" fill="#FFFFFF" opacity="0.35"/>
         </g>
       `;
     }
 
     function buildBackground(w, h) {
       if (state.bgStyle === 'impact') {
+        const cx = w / 2;
+        const cy = h * 0.45;
+        let rays = '';
+        for (let i = 0; i < 12; i++) {
+          const a1 = (i * 30) * Math.PI / 180;
+          const a2 = (i * 30 + 14) * Math.PI / 180;
+          const r = w * 1.2;
+          rays += `<polygon points="${cx},${cy} ${cx + r*Math.cos(a1)},${cy + r*Math.sin(a1)} ${cx + r*Math.cos(a2)},${cy + r*Math.sin(a2)}" fill="#FFFFFF" opacity="0.06"/>`;
+        }
         return `
           <rect width="${w}" height="${h}" fill="url(#roseGrad)"/>
-          <circle cx="${w/2}" cy="${h*0.45}" r="${w*0.55}" fill="#FFFFFF" opacity="0.08"/>
-          <circle cx="${w/2}" cy="${h*0.45}" r="${w*0.38}" fill="#FFFFFF" opacity="0.08"/>
+          ${rays}
+          <circle cx="${cx}" cy="${cy}" r="${w*0.52}" fill="#FFFFFF" opacity="0.09"/>
+          <circle cx="${cx}" cy="${cy}" r="${w*0.35}" fill="#FFFFFF" opacity="0.09"/>
         `;
       }
       if (state.bgStyle === 'cream') {
