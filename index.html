@@ -460,6 +460,11 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
             <stop offset="0%" stop-color="#D6B485"/>
             <stop offset="100%" stop-color="#B58B58"/>
           </linearGradient>
+          <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+            <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.15"/>
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+          </radialGradient>
         </defs>
       `;
     }
@@ -619,11 +624,15 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
   ${buildDefs(`<clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="36"/></clipPath>`)}
   <g id="Fondo">
     ${bgLayer}
+    <circle cx="${w/2}" cy="${photoY + photoH/2}" r="${photoW*0.68}" fill="url(#glowGrad)"/>
     <rect x="26" y="26" width="${w - 52}" height="${h - 52}" rx="30" fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
     <rect x="36" y="36" width="${w - 72}" height="${h - 72}" rx="24" fill="none" stroke="#C97178" stroke-width="1" opacity="0.5"/>
     ${buildDecorations(w, h)}
   </g>
-  <g id="Foto_Producto" filter="url(#softShadow)">${buildPhoto(photoX, photoY, photoW, photoH, 'photoClip', 36)}</g>
+  <g id="Marco_Trasero" transform="rotate(-2.5 ${w/2} ${photoY + photoH/2})" filter="url(#softShadow)">
+    <rect x="${photoX - 10}" y="${photoY - 10}" width="${photoW + 20}" height="${photoH + 20}" rx="40" fill="url(#goldGrad)"/>
+  </g>
+  <g id="Foto_Producto" filter="url(#softShadow)">${buildPhoto(photoX, photoY, photoW, photoH, 'photoClip', 36)}<rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="36" fill="none" stroke="#FFFFFF" stroke-width="6"/></g>
   <g id="Textos">
     <g id="Etiqueta_Superior" filter="url(#badgeShadow)">
       <rect x="${w/2 - 230}" y="${badgeY - 36}" width="460" height="52" rx="26" fill="url(#roseGrad)"/>
