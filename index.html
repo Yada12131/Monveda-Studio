@@ -289,7 +289,13 @@
       <div id="ctaList" style="display:flex; flex-direction:column; gap:8px;"></div>
       <button type="button" class="btn-add" id="addCtaBtn">+ Agregar botón con enlace</button>
       <div class="cta-item" style="margin-top:6px;">
-        <div class="cta-item-header"><span>Generador de Link WhatsApp</span></div>
+        <div class="cta-item-header">
+          <span>Generador de Link WhatsApp</span>
+          <button type="button" id="saveWaBtn" class="btn-remove" style="color:#B35E65; font-weight:700;">+ Guardar link WA</button>
+        </div>
+        <select id="savedWaSelect" style="margin-bottom:2px;">
+          <option value="">— Links WhatsApp guardados —</option>
+        </select>
         <input type="text" id="waPhone" placeholder="Número (ej. 573205990782)" value="573205990782" />
         <textarea id="waMsg" placeholder="Escribe el mensaje que llegará a WhatsApp...">Hola, vengo de Instagram 👋
 Quiero cotizar el paquete #2 &amp; envío</textarea>
@@ -1014,6 +1020,11 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           badge TEXT UNIQUE
         )`);
+        await tursoQuery(`CREATE TABLE IF NOT EXISTS saved_wa_links (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          phone TEXT,
+          message TEXT
+        )`);
         await loadSavedFromTurso();
         await loadSavedTitlesAndCtas();
         setTursoIndicator(true, 'Conectado a Turso (en tiempo real)');
@@ -1092,7 +1103,41 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         opt.textContent = b;
         badgeSel.appendChild(opt);
       });
+
+      const waRes = await tursoQuery('SELECT phone, message FROM saved_wa_links ORDER BY id DESC LIMIT 50');
+      const waSel = document.getElementById('savedWaSelect');
+      waSel.innerHTML = '<option value="">— Links WhatsApp guardados —</option>';
+      window.savedWaCache = (waRes?.rows || []).map(r => ({ phone: r[0]?.value ?? '', message: r[1]?.value ?? '' }));
+      window.savedWaCache.forEach((wItem, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `${wItem.phone}: ${wItem.message.slice(0, 32)}...`;
+        waSel.appendChild(opt);
+      });
     }
+
+    document.getElementById('savedWaSelect').addEventListener('change', e => {
+      if (e.target.value === '') return;
+      const item = window.savedWaCache[Number(e.target.value)];
+      if (!item) return;
+      document.getElementById('waPhone').value = item.phone;
+      document.getElementById('waMsg').value = item.message;
+      document.getElementById('applyWaBtn').click();
+    });
+
+    document.getElementById('saveWaBtn').addEventListener('click', async () => {
+      const phone = document.getElementById('waPhone').value.replace(/\D/g, '');
+      const message = document.getElementById('waMsg').value.trim();
+      if (!phone || !message) return;
+      const statusEl = document.getElementById('tursoStatus');
+      try {
+        await tursoQuery('INSERT INTO saved_wa_links (phone, message) VALUES (?, ?)', [phone, message]);
+        await loadSavedTitlesAndCtas();
+        statusEl.textContent = 'Link de WhatsApp guardado en Turso.';
+      } catch (err) {
+        statusEl.textContent = 'Error al guardar link WA: ' + err.message;
+      }
+    });
 
     document.getElementById('savedBadgesSelect').addEventListener('change', e => {
       if (!e.target.value) return;
