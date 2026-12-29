@@ -296,6 +296,7 @@
         <select id="savedWaSelect" style="margin-bottom:2px;">
           <option value="">— Links WhatsApp guardados —</option>
         </select>
+        <input type="text" id="waName" placeholder="Nombre corto (ej. Paquete #2)" />
         <input type="text" id="waPhone" placeholder="Número (ej. 573205990782)" value="573205990782" />
         <textarea id="waMsg" placeholder="Escribe el mensaje que llegará a WhatsApp...">Hola, vengo de Instagram 👋
 Quiero cotizar el paquete #2 &amp; envío</textarea>
@@ -1022,9 +1023,11 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         )`);
         await tursoQuery(`CREATE TABLE IF NOT EXISTS saved_wa_links (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT,
           phone TEXT,
           message TEXT
         )`);
+        try { await tursoQuery('ALTER TABLE saved_wa_links ADD COLUMN name TEXT'); } catch {}
         await loadSavedFromTurso();
         await loadSavedTitlesAndCtas();
         setTursoIndicator(true, 'Conectado a Turso (en tiempo real)');
@@ -1104,14 +1107,18 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         badgeSel.appendChild(opt);
       });
 
-      const waRes = await tursoQuery('SELECT phone, message FROM saved_wa_links ORDER BY id DESC LIMIT 50');
+      const waRes = await tursoQuery('SELECT name, phone, message FROM saved_wa_links ORDER BY id DESC LIMIT 50');
       const waSel = document.getElementById('savedWaSelect');
       waSel.innerHTML = '<option value="">— Links WhatsApp guardados —</option>';
-      window.savedWaCache = (waRes?.rows || []).map(r => ({ phone: r[0]?.value ?? '', message: r[1]?.value ?? '' }));
+      window.savedWaCache = (waRes?.rows || []).map(r => ({
+        name: r[0]?.value ?? '',
+        phone: r[1]?.value ?? '',
+        message: r[2]?.value ?? ''
+      }));
       window.savedWaCache.forEach((wItem, idx) => {
         const opt = document.createElement('option');
         opt.value = String(idx);
-        opt.textContent = `${wItem.phone}: ${wItem.message.slice(0, 32)}...`;
+        opt.textContent = wItem.name ? wItem.name : `${wItem.phone}: ${wItem.message.slice(0, 24)}...`;
         waSel.appendChild(opt);
       });
     }
@@ -1120,20 +1127,22 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       if (e.target.value === '') return;
       const item = window.savedWaCache[Number(e.target.value)];
       if (!item) return;
+      document.getElementById('waName').value = item.name || '';
       document.getElementById('waPhone').value = item.phone;
       document.getElementById('waMsg').value = item.message;
       document.getElementById('applyWaBtn').click();
     });
 
     document.getElementById('saveWaBtn').addEventListener('click', async () => {
+      const name = document.getElementById('waName').value.trim();
       const phone = document.getElementById('waPhone').value.replace(/\D/g, '');
       const message = document.getElementById('waMsg').value.trim();
       if (!phone || !message) return;
       const statusEl = document.getElementById('tursoStatus');
       try {
-        await tursoQuery('INSERT INTO saved_wa_links (phone, message) VALUES (?, ?)', [phone, message]);
+        await tursoQuery('INSERT INTO saved_wa_links (name, phone, message) VALUES (?, ?, ?)', [name || 'Link WhatsApp', phone, message]);
         await loadSavedTitlesAndCtas();
-        statusEl.textContent = 'Link de WhatsApp guardado en Turso.';
+        statusEl.textContent = `Link "${name || 'Link WhatsApp'}" guardado en Turso.`;
       } catch (err) {
         statusEl.textContent = 'Error al guardar link WA: ' + err.message;
       }
