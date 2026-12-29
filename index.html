@@ -24,17 +24,20 @@
       background: var(--bg);
       color: var(--charcoal);
       display: flex;
-      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
     }
     .sidebar {
-      width: 400px;
+      width: 390px;
+      height: 100vh;
+      flex-shrink: 0;
       background: var(--panel);
       border-right: 1px solid var(--border);
-      padding: 22px;
+      padding: 20px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
     .brand-header {
       border-bottom: 1px solid var(--border);
@@ -139,24 +142,25 @@
     }
     .preview-area {
       flex: 1;
+      height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 28px;
-      overflow: auto;
+      padding: 24px;
+      overflow: hidden;
     }
     .canvas-wrapper {
       background: #fff;
-      box-shadow: 0 16px 40px rgba(46, 43, 44, 0.12);
-      border-radius: 8px;
+      box-shadow: 0 16px 40px rgba(46, 43, 44, 0.14);
+      border-radius: 10px;
       overflow: hidden;
-      max-height: 90vh;
+      max-height: calc(100vh - 48px);
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .canvas-wrapper svg {
-      max-height: 90vh;
+      max-height: calc(100vh - 48px);
       max-width: 100%;
       width: auto;
       height: auto;
