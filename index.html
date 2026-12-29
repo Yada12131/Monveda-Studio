@@ -291,7 +291,10 @@
       <div class="cta-item" style="margin-top:6px;">
         <div class="cta-item-header">
           <span>Generador de Link WhatsApp</span>
-          <button type="button" id="saveWaBtn" class="btn-remove" style="color:#B35E65; font-weight:700;">+ Guardar link WA</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="saveWaBtn" class="btn-remove" style="color:#B35E65; font-weight:700;">+ Guardar</button>
+            <button type="button" id="deleteWaBtn" class="btn-remove" style="color:#6E5D60;">Eliminar</button>
+          </div>
         </div>
         <select id="savedWaSelect" style="margin-bottom:2px;">
           <option value="">— Links WhatsApp guardados —</option>
@@ -1107,13 +1110,14 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         badgeSel.appendChild(opt);
       });
 
-      const waRes = await tursoQuery('SELECT name, phone, message FROM saved_wa_links ORDER BY id DESC LIMIT 50');
+      const waRes = await tursoQuery('SELECT id, name, phone, message FROM saved_wa_links ORDER BY id DESC LIMIT 50');
       const waSel = document.getElementById('savedWaSelect');
       waSel.innerHTML = '<option value="">— Links WhatsApp guardados —</option>';
       window.savedWaCache = (waRes?.rows || []).map(r => ({
-        name: r[0]?.value ?? '',
-        phone: r[1]?.value ?? '',
-        message: r[2]?.value ?? ''
+        id: r[0]?.value ?? '',
+        name: r[1]?.value ?? '',
+        phone: r[2]?.value ?? '',
+        message: r[3]?.value ?? ''
       }));
       window.savedWaCache.forEach((wItem, idx) => {
         const opt = document.createElement('option');
@@ -1145,6 +1149,21 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         statusEl.textContent = `Link "${name || 'Link WhatsApp'}" guardado en Turso.`;
       } catch (err) {
         statusEl.textContent = 'Error al guardar link WA: ' + err.message;
+      }
+    });
+
+    document.getElementById('deleteWaBtn').addEventListener('click', async () => {
+      const idx = document.getElementById('savedWaSelect').value;
+      if (idx === '') return;
+      const item = window.savedWaCache[Number(idx)];
+      if (!item?.id) return;
+      const statusEl = document.getElementById('tursoStatus');
+      try {
+        await tursoQuery('DELETE FROM saved_wa_links WHERE id = ?', [item.id]);
+        await loadSavedTitlesAndCtas();
+        statusEl.textContent = `Link "${item.name || item.phone}" eliminado.`;
+      } catch (err) {
+        statusEl.textContent = 'Error al eliminar link WA: ' + err.message;
       }
     });
 
