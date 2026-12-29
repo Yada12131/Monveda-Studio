@@ -197,14 +197,32 @@
         </select>
       </div>
       <div class="field">
-        <label>Diseño / Plantilla</label>
+        <label>Diseño / Plantilla (24 estilos)</label>
         <select id="template">
-          <option value="producto">1. Clásico Sticker</option>
-          <option value="promo">2. Tarjeta Editorial</option>
-          <option value="vitrina">3. Vitrina Arco</option>
-          <option value="polaroid">4. Polaroid Boutique</option>
-          <option value="menu">5. Menú / Sabores</option>
-          <option value="explosivo">6. Promo Explosiva</option>
+          <option value="producto">01. Clásico Sticker</option>
+          <option value="promo">02. Tarjeta Editorial</option>
+          <option value="vitrina">03. Vitrina Arco</option>
+          <option value="polaroid">04. Polaroid Boutique</option>
+          <option value="menu">05. Menú / Sabores</option>
+          <option value="explosivo">06. Promo Explosiva</option>
+          <option value="t07">07. Marco Doble Dorado</option>
+          <option value="t08">08. Cinta Diagonal</option>
+          <option value="t09">09. Círculo Flotante</option>
+          <option value="t10">10. Script Romántico</option>
+          <option value="t11">11. Minimalista Luxe</option>
+          <option value="t12">12. Sello Esquina</option>
+          <option value="t13">13. Tarjeta Oscura</option>
+          <option value="t14">14. Arco Invertido</option>
+          <option value="t15">15. Banner Superior</option>
+          <option value="t16">16. Polaroid Derecha</option>
+          <option value="t17">17. Etiqueta Dorada</option>
+          <option value="t18">18. Estilo Revista</option>
+          <option value="t19">19. Bloque Terracota</option>
+          <option value="t20">20. Destello Central</option>
+          <option value="t21">21. Cápsula Elegante</option>
+          <option value="t22">22. Oferta Flash</option>
+          <option value="t23">23. Vitrina Cuadrada</option>
+          <option value="t24">24. Edición Especial</option>
         </select>
       </div>
     </div>
@@ -697,6 +715,70 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
     ${buildNote(75, h - 62)}
   </g>
   ${buildLogoSvg(w - 165, h - 180, 1.35)}
+</svg>`;
+      }
+
+      // PLANTILLAS 07 - 24 (Motor parametrizado de diseños boutique)
+      const variants = {
+        t07: { frame: 'double', titleFont: 'Playfair Display', titleColor: '#2B1B1E', priceStyle: 'pill', rotate: 0, cardBg: '#FFFFFF' },
+        t08: { frame: 'ribbon', titleFont: 'Montserrat', titleColor: '#FFFFFF', priceStyle: 'circle', rotate: -3, cardBg: 'none' },
+        t09: { frame: 'circle', titleFont: 'Dancing Script', titleColor: '#2B1B1E', priceStyle: 'pill', rotate: 0, cardBg: '#FAF7F6' },
+        t10: { frame: 'double', titleFont: 'Dancing Script', titleColor: '#C97178', priceStyle: 'circle', rotate: 0, cardBg: '#FFFFFF' },
+        t11: { frame: 'minimal', titleFont: 'Playfair Display', titleColor: '#2B1B1E', priceStyle: 'clean', rotate: 0, cardBg: '#FFFFFF' },
+        t12: { frame: 'double', titleFont: 'Playfair Display', titleColor: '#FFFFFF', priceStyle: 'corner', rotate: 2, cardBg: 'none' },
+        t13: { frame: 'dark', titleFont: 'Playfair Display', titleColor: '#FFFFFF', priceStyle: 'gold', rotate: 0, cardBg: '#2B1B1E' },
+        t14: { frame: 'arch', titleFont: 'Dancing Script', titleColor: '#2B1B1E', priceStyle: 'pill', rotate: 0, cardBg: '#FFFFFF' },
+        t15: { frame: 'banner', titleFont: 'Montserrat', titleColor: '#FFFFFF', priceStyle: 'circle', rotate: 0, cardBg: '#FFFFFF' },
+        t16: { frame: 'polaroid', titleFont: 'Dancing Script', titleColor: '#2B1B1E', priceStyle: 'corner', rotate: 3, cardBg: '#FFFFFF' },
+        t17: { frame: 'double', titleFont: 'Playfair Display', titleColor: '#2B1B1E', priceStyle: 'gold', rotate: -1, cardBg: '#FAF7F6' },
+        t18: { frame: 'minimal', titleFont: 'Playfair Display', titleColor: '#C97178', priceStyle: 'clean', rotate: 0, cardBg: '#FFFFFF' },
+        t19: { frame: 'block', titleFont: 'Montserrat', titleColor: '#FFFFFF', priceStyle: 'pill', rotate: 0, cardBg: '#C97178' },
+        t20: { frame: 'circle', titleFont: 'Playfair Display', titleColor: '#FFFFFF', priceStyle: 'gold', rotate: 0, cardBg: 'none' },
+        t21: { frame: 'capsule', titleFont: 'Dancing Script', titleColor: '#2B1B1E', priceStyle: 'circle', rotate: 0, cardBg: '#FFFFFF' },
+        t22: { frame: 'ribbon', titleFont: 'Montserrat', titleColor: '#FFFFFF', priceStyle: 'corner', rotate: -4, cardBg: 'none' },
+        t23: { frame: 'square', titleFont: 'Playfair Display', titleColor: '#2B1B1E', priceStyle: 'pill', rotate: 0, cardBg: '#FFFFFF' },
+        t24: { frame: 'dark', titleFont: 'Dancing Script', titleColor: '#C39C6B', priceStyle: 'gold', rotate: 0, cardBg: '#2B1B1E' }
+      };
+
+      if (variants[state.template]) {
+        const v = variants[state.template];
+        const pW = 780;
+        const pH = isStory ? 740 : (isSquare ? 400 : 540);
+        const pX = (w - pW) / 2;
+        const pY = isStory ? 400 : 260;
+        const titleY = isStory ? 310 : 205;
+        const priceY = pY + pH + 85;
+        const isDark = v.cardBg === '#2B1B1E';
+        const descColor = (v.cardBg === 'none' || isDark) ? '#FFFFFF' : '#2B1B1E';
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+  ${buildDefs(`<clipPath id="varClip"><rect x="${pX}" y="${pY}" width="${pW}" height="${pH}" rx="${v.frame === 'circle' ? 390 : (v.frame === 'capsule' ? 200 : 28)}"/></clipPath>`)}
+  <g id="Fondo">
+    ${bgLayer}
+    ${v.cardBg !== 'none' ? `<rect x="44" y="44" width="${w - 88}" height="${h - 88}" rx="34" fill="${v.cardBg}" filter="url(#softShadow)"/>` : ''}
+    <rect x="28" y="28" width="${w - 56}" height="${h - 56}" rx="32" fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
+    ${buildDecorations(w, h)}
+  </g>
+  <g id="Foto_Producto" transform="rotate(${v.rotate} ${w/2} ${pY + pH/2})" filter="url(#softShadow)">
+    ${buildPhoto(pX, pY, pW, pH, 'varClip', v.frame === 'circle' ? 390 : 28)}
+    <rect x="${pX}" y="${pY}" width="${pW}" height="${pH}" rx="${v.frame === 'circle' ? 390 : (v.frame === 'capsule' ? 200 : 28)}" fill="none" stroke="url(#goldGrad)" stroke-width="5"/>
+  </g>
+  <g id="Textos">
+    <g filter="url(#badgeShadow)">
+      <rect x="${w/2 - 220}" y="${isStory ? 160 : 85}" width="440" height="48" rx="24" fill="${v.priceStyle === 'gold' ? 'url(#goldGrad)' : 'url(#roseGrad)'}"/>
+      <text x="${w/2}" y="${isStory ? 191 : 116}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="2.5" fill="#FFFFFF">${escapeXml(state.badgeText)}</text>
+    </g>
+    <text x="${w/2}" y="${titleY}" text-anchor="middle" font-family="'${v.titleFont}', ${v.titleFont === 'Dancing Script' ? 'cursive' : (v.titleFont === 'Playfair Display' ? 'serif' : 'sans-serif')}" font-size="${v.titleFont === 'Dancing Script' ? 82 : 66}" font-weight="700" fill="${v.titleColor}">${escapeXml(state.titleText)}</text>
+    <g transform="translate(${v.priceStyle === 'corner' ? pX + pW - 60 : w/2}, ${v.priceStyle === 'corner' ? pY + 20 : priceY})" filter="url(#badgeShadow)">
+      <rect x="-135" y="-38" width="270" height="76" rx="38" fill="${v.priceStyle === 'gold' ? 'url(#goldGrad)' : (v.priceStyle === 'clean' ? '#2B1B1E' : 'url(#roseGrad)')}" stroke="#FFFFFF" stroke-width="4"/>
+      <text x="0" y="13" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="38" font-weight="800" fill="#FFFFFF">${escapeXml(state.priceText)}</text>
+    </g>
+    ${descLines.map((line, i) => `<text x="${w/2}" y="${priceY + 75 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="600" fill="${descColor}">${escapeXml(line)}</text>`).join('')}
+    ${buildCtaButtons(75, h - 135, w - 380)}
+    ${buildNote(75, h - 62)}
+  </g>
+  ${buildLogoSvg(w - 165, h - 180, 1.3)}
 </svg>`;
       }
 
