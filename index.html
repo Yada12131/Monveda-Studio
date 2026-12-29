@@ -643,10 +643,10 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       <text x="${w/2}" y="${titleY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="74" font-weight="700" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linejoin="round">${escapeXml(state.titleText)}</text>
       <text x="${w/2}" y="${titleY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="74" font-weight="700" fill="${state.titleColor}">${escapeXml(state.titleText)}</text>
     </g>
-    <g id="Precio_Destacado" filter="url(#badgeShadow)">
-      <text x="${w/2 + 4}" y="${priceY + 6}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="82" font-weight="800" fill="#2B1B1E" opacity="0.35">${escapeXml(state.priceText)}</text>
-      <text x="${w/2}" y="${priceY}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="82" font-weight="800" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linejoin="round">${escapeXml(state.priceText)}</text>
-      <text x="${w/2}" y="${priceY}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="82" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
+    <g id="Precio_Destacado" transform="translate(${w/2}, ${priceY - 12})" filter="url(#badgeShadow)">
+      <rect x="-175" y="-50" width="350" height="96" rx="48" fill="url(#goldGrad)" stroke="#FFFFFF" stroke-width="6"/>
+      <rect x="-165" y="-42" width="330" height="80" rx="40" fill="#2B1B1E"/>
+      <text x="0" y="16" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="58" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
     </g>
     <g id="Descripcion">${descLines.map((line, i) =>
           `<text x="${w/2}" y="${descStartY + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="23" font-weight="600" fill="${state.descColor}">${escapeXml(line)}</text>`
