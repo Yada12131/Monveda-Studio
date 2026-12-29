@@ -286,6 +286,21 @@
       </div>
     </div>
 
+    <div class="row" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div class="field">
+        <label>Fondo Etiq.</label>
+        <input type="color" id="badgeBgColor" value="#C97178" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
+      </div>
+      <div class="field">
+        <label>Fondo Precio</label>
+        <input type="color" id="priceBgColor" value="#2B1B1E" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
+      </div>
+      <div class="field">
+        <label>Líneas/Marco</label>
+        <input type="color" id="accentLineColor" value="#C39C6B" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
+      </div>
+    </div>
+
     <div class="field">
       <label>Precio</label>
       <input type="text" id="priceText" value="$55.000" />
@@ -389,6 +404,9 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       titleColor: '#2B1B1E',
       descColor: '#FFFFFF',
       priceColor: '#C97178',
+      badgeBgColor: '#C97178',
+      priceBgColor: '#2B1B1E',
+      accentLineColor: '#C39C6B',
       ...presets.redvelvet,
       noteText: 'Nota: Pedidos con 24h de anticipación • Domicilios disponibles',
       ctas: [
@@ -630,12 +648,12 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
     ${buildDecorations(w, h)}
   </g>
   <g id="Marco_Trasero" transform="rotate(-2.5 ${w/2} ${photoY + photoH/2})" filter="url(#softShadow)">
-    <rect x="${photoX - 10}" y="${photoY - 10}" width="${photoW + 20}" height="${photoH + 20}" rx="40" fill="url(#goldGrad)"/>
+    <rect x="${photoX - 10}" y="${photoY - 10}" width="${photoW + 20}" height="${photoH + 20}" rx="40" fill="${state.accentLineColor}"/>
   </g>
   <g id="Foto_Producto" filter="url(#softShadow)">${buildPhoto(photoX, photoY, photoW, photoH, 'photoClip', 36)}<rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="36" fill="none" stroke="#FFFFFF" stroke-width="6"/></g>
   <g id="Textos">
     <g id="Etiqueta_Superior" filter="url(#badgeShadow)">
-      <rect x="${w/2 - 230}" y="${badgeY - 36}" width="460" height="52" rx="26" fill="url(#roseGrad)"/>
+      <rect x="${w/2 - 230}" y="${badgeY - 36}" width="460" height="52" rx="26" fill="${state.badgeBgColor}" stroke="${state.accentLineColor}" stroke-width="3"/>
       <text x="${w/2}" y="${badgeY}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="21" font-weight="700" letter-spacing="2.5" fill="#FFFFFF">${escapeXml(state.badgeText)}</text>
     </g>
     <g id="Titulo_Principal" filter="url(#badgeShadow)">
@@ -644,8 +662,8 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       <text x="${w/2}" y="${titleY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="74" font-weight="700" fill="${state.titleColor}">${escapeXml(state.titleText)}</text>
     </g>
     <g id="Precio_Destacado" transform="translate(${w/2}, ${priceY - 12})" filter="url(#badgeShadow)">
-      <rect x="-175" y="-50" width="350" height="96" rx="48" fill="url(#goldGrad)" stroke="#FFFFFF" stroke-width="6"/>
-      <rect x="-165" y="-42" width="330" height="80" rx="40" fill="#2B1B1E"/>
+      <rect x="-175" y="-50" width="350" height="96" rx="48" fill="${state.accentLineColor}" stroke="#FFFFFF" stroke-width="6"/>
+      <rect x="-165" y="-42" width="330" height="80" rx="40" fill="${state.priceBgColor}"/>
       <text x="0" y="16" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="58" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
     </g>
     <g id="Descripcion">${descLines.map((line, i) =>
@@ -1000,7 +1018,7 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       render();
     });
 
-    ['format', 'template', 'bgStyle', 'titleColor', 'descColor', 'priceColor', 'badgeText', 'titleText', 'descText', 'priceText', 'noteText'].forEach(id => {
+    ['format', 'template', 'bgStyle', 'titleColor', 'descColor', 'priceColor', 'badgeBgColor', 'priceBgColor', 'accentLineColor', 'badgeText', 'titleText', 'descText', 'priceText', 'noteText'].forEach(id => {
       document.getElementById(id).addEventListener('input', e => {
         state[id] = e.target.value;
         render();
