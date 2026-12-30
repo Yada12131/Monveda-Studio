@@ -43,20 +43,19 @@ python -m http.server 8080
 ```
 Luego abre `http://localhost:8080` en tu navegador.
 
-### Sincronización automática y logs en tiempo real
+### Sincronización automática y logs en tiempo real (CMD)
 ```bash
 git pull origin main
 ```
-O usa los scripts incluidos en Windows:
-- **`actualizar-monveda.bat`** — Inicia sincronización automática continua cada 30 segundos (`-Watch`) mostrando los logs en tiempo real en consola y escribiendo en `sync.log`.
-- **`ver-logs.bat`** — Abre una ventana dedicada de seguimiento en vivo (`tail -f`) sobre `sync.log`.
-- **Visor integrado en la app:** Al correr localmente (`http://127.0.0.1:8080`), el panel **Logs en tiempo real** al final de la barra lateral transmite `sync.log` automáticamente cada 2 segundos junto con los eventos de la aplicación.
+O abre directamente en Windows (doble clic):
+- **`actualizar-monveda.bat`** — Abre una ventana CMD de sincronización automática continua cada 30 segundos (`-Watch`), mostrando los logs en tiempo real en la consola y registrándolos en `sync.log`.
+- **`ver-logs.bat`** — Abre una ventana CMD dedicada en modo seguimiento en vivo (`tail -f`) sobre `sync.log`.
 
 ---
 
 ## Estructura del proyecto
 
-- `index.html` — Aplicación completa (interfaz, motor de 24 plantillas SVG, exportador PNG/SVG, visor de logs en tiempo real y cliente HTTP de Turso).
+- `index.html` — Aplicación completa (interfaz, motor de 24 plantillas SVG, exportador PNG/SVG y cliente HTTP de Turso).
 - `logo-monveda.jpg` — Logo oficial de Monveda Repostería.
-- `sync-monveda.ps1` / `actualizar-monveda.bat` / `ver-logs.bat` — Sincronización automática en tiempo real y visor live de `sync.log`.
+- `sync-monveda.ps1` / `actualizar-monveda.bat` / `ver-logs.bat` — Sincronización automática en tiempo real y visor CMD en vivo de `sync.log`.
 - `README.md` — Documentación del proyecto.
