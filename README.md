@@ -16,9 +16,10 @@ Generador de flyers y piezas gráficas editables para **Monveda Repostería** (`
   - Feed Vertical `4:5` (`1080×1350`)
   - Cuadrado `1:1` (`1080×1080`)
   - Story / Reel `9:16` (`1080×1920`)
-- **24 Diseños / Plantillas boutique:**
-  - Incluye estilos *Clásico Sticker*, *Tarjeta Editorial*, *Vitrina Arco*, *Polaroid Boutique*, *Menú / Sabores*, *Promo Explosiva* y 18 variaciones adicionales con marcos dorados, tarjetas oscuras de lujo, cintas diagonales y sellos de precio.
-  - 4 estilos de fondo, incluyendo **Alto Impacto (Rosa Terracota Vibrante)** para detener el scroll en redes sociales.
+- **24 Diseños / Plantillas boutique personalizables:**
+  - Incluye estilos *Clásico Sticker*, *Tarjeta Editorial*, *Vitrina Arco*, *Polaroid Boutique*, *Menú / Sabores*, *Promo Explosiva* y 18 variaciones diferenciadas con marcos circulares, arcos invertidos, cápsulas, cintas diagonales, banners superiores, etiquetas colgantes, sellos estrella y tarjetas oscuras de lujo.
+  - **6 selectores de color en vivo** (título, descripción, precio, fondo de etiqueta, fondo de precio y líneas/marcos) con paleta automática al cambiar de plantilla y botón *Restablecer paleta*.
+  - **7 estilos de fondo:** Alto Impacto (Rosa Terracota), Gourmet Oscuro, Dorado Luxe, Bicolor Diagonal, Rayas Candy Stripes, Marfil/Crema y Rosa Palo.
 - **Llamados a la acción y Generador de Links WhatsApp:**
   - Soporte para hasta 3 botones con hipervínculo (`<a href="...">`) y sección de **Notas / Observaciones**.
   - **Generador de Link WhatsApp** integrado: escribe el número y el mensaje (con saltos de línea y emojis) para generar el enlace `https://wa.me/...` automáticamente.
@@ -26,9 +27,9 @@ Generador de flyers y piezas gráficas editables para **Monveda Repostería** (`
 - **Base de datos en tiempo real (Turso / libSQL):**
   - Indicador visual de conexión en tiempo real en el encabezado.
   - Guarda y reutiliza diseños completos (`flyers`), títulos principales (`saved_titles`), etiquetas superiores (`saved_badges`), botones (`saved_ctas`) y links de WhatsApp (`saved_wa_links`).
-- **Exportación editable para Adobe Illustrator:**
-  - Descarga en `.svg` organizado por capas (`Fondo`, `Foto_Producto`, `Textos`, `Notas`, `Logo_Monveda`) para abrir en **Adobe Illustrator** (`Archivo → Abrir`) y guardar como `.ai` con `Ctrl + S`.
-  - Descarga directa en `.png` a resolución real.
+- **Exportación editable para Adobe Illustrator y PNG fiel:**
+  - Descarga en `.svg` autocontenido (con el logo oficial embebido en base64) organizado por capas (`Fondo`, `Decoracion_Boutique`, `Marco_Trasero`, `Foto_Producto`, `Textos`, `Notas`, `Logo_Monveda`) para abrir en **Adobe Illustrator** (`Archivo → Abrir`) y guardar como `.ai` con `Ctrl + S`.
+  - Descarga directa en `.png` a resolución real con tipografías de Google Fonts y logo embebidos.
 
 ---
 
@@ -46,6 +47,11 @@ Luego abre `http://localhost:8080` en tu navegador.
 ```bash
 git pull origin main
 ```
+O ejecuta el script incluido en Windows (haciendo doble clic en `actualizar-monveda.bat` o por consola):
+```powershell
+powershell -ExecutionPolicy Bypass -File .\sync-monveda.ps1
+```
+El script verifica el estado del repositorio, descarga cambios de `origin/main` de forma segura (sin sobrescribir trabajo local sin commit), guarda el registro en `sync.log` y abre el log automáticamente. Usa `-NoOpen` si lo ejecutas desde el Programador de Tareas de Windows.
 
 ---
 
@@ -53,4 +59,5 @@ git pull origin main
 
 - `index.html` — Aplicación completa (interfaz, motor de 24 plantillas SVG, exportador PNG/SVG y cliente HTTP de Turso).
 - `logo-monveda.jpg` — Logo oficial de Monveda Repostería.
+- `sync-monveda.ps1` / `actualizar-monveda.bat` — Script de sincronización automática con registro en `sync.log`.
 - `README.md` — Documentación del proyecto.

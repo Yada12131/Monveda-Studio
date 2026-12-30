@@ -271,33 +271,39 @@
       <textarea id="descText">Bizcocho suave de cacao con frosting de queso crema artesanal • 10 a 12 porciones</textarea>
     </div>
 
-    <div class="row" style="grid-template-columns: 1fr 1fr 1fr;">
-      <div class="field">
-        <label>Color Título</label>
-        <input type="color" id="titleColor" value="#2B1B1E" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
+    <div class="field">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <label>Colores del Diseño</label>
+        <button type="button" id="resetColorsBtn" class="btn-remove" style="color:#B35E65; font-weight:700;">Restablecer paleta</button>
       </div>
-      <div class="field">
-        <label>Color Desc.</label>
-        <input type="color" id="descColor" value="#FFFFFF" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
+      <div class="row" style="grid-template-columns: 1fr 1fr 1fr;">
+        <div class="field">
+          <label>Color Título</label>
+          <input type="color" id="titleColor" value="#2B1B1E" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
+        </div>
+        <div class="field">
+          <label>Color Desc.</label>
+          <input type="color" id="descColor" value="#FFFFFF" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
+        </div>
+        <div class="field">
+          <label>Color Precio</label>
+          <input type="color" id="priceColor" value="#C97178" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
+        </div>
       </div>
-      <div class="field">
-        <label>Color Precio</label>
-        <input type="color" id="priceColor" value="#C97178" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
-      </div>
-    </div>
 
-    <div class="row" style="grid-template-columns: 1fr 1fr 1fr;">
-      <div class="field">
-        <label>Fondo Etiq.</label>
-        <input type="color" id="badgeBgColor" value="#C97178" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
-      </div>
-      <div class="field">
-        <label>Fondo Precio</label>
-        <input type="color" id="priceBgColor" value="#2B1B1E" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
-      </div>
-      <div class="field">
-        <label>Líneas/Marco</label>
-        <input type="color" id="accentLineColor" value="#C39C6B" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
+      <div class="row" style="grid-template-columns: 1fr 1fr 1fr; margin-top:4px;">
+        <div class="field">
+          <label>Fondo Etiq.</label>
+          <input type="color" id="badgeBgColor" value="#C97178" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
+        </div>
+        <div class="field">
+          <label>Fondo Precio</label>
+          <input type="color" id="priceBgColor" value="#2B1B1E" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
+        </div>
+        <div class="field">
+          <label>Líneas/Marco</label>
+          <input type="color" id="accentLineColor" value="#C39C6B" style="height:36px; padding:2px; border-radius:8px; border:1px solid var(--border); width:100%;" />
+        </div>
       </div>
     </div>
 
@@ -397,16 +403,40 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       }
     };
 
+    const COLOR_KEYS = ['titleColor', 'descColor', 'priceColor', 'badgeBgColor', 'priceBgColor', 'accentLineColor'];
+
+    const templatePalettes = {
+      producto:  { titleColor: '#2B1B1E', descColor: '#FFFFFF', priceColor: '#C97178', badgeBgColor: '#C97178', priceBgColor: '#2B1B1E', accentLineColor: '#C39C6B' },
+      promo:     { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#2B1B1E', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
+      vitrina:   { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#C39C6B', badgeBgColor: '#C97178', priceBgColor: '#2B1B1E', accentLineColor: '#C39C6B' },
+      polaroid:  { titleColor: '#2B1B1E', descColor: '#FFFFFF', priceColor: '#FFFFFF', badgeBgColor: '#2B1B1E', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
+      menu:      { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#C97178', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
+      explosivo: { titleColor: '#FFFFFF', descColor: '#FFFFFF', priceColor: '#FFFFFF', badgeBgColor: '#C39C6B', priceBgColor: '#2B1B1E', accentLineColor: '#C39C6B' },
+      t07:       { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#C97178', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
+      t08:       { titleColor: '#FFFFFF', descColor: '#FFFFFF', priceColor: '#FFFFFF', badgeBgColor: '#2B1B1E', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
+      t09:       { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#C97178', priceBgColor: '#2B1B1E', accentLineColor: '#C39C6B' },
+      t10:       { titleColor: '#C97178', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#C97178', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
+      t11:       { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#2B1B1E', priceBgColor: '#2B1B1E', accentLineColor: '#C39C6B' },
+      t12:       { titleColor: '#FFFFFF', descColor: '#FFFFFF', priceColor: '#FFFFFF', badgeBgColor: '#2B1B1E', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
+      t13:       { titleColor: '#FFFFFF', descColor: '#FAF7F6', priceColor: '#2B1B1E', badgeBgColor: '#C39C6B', priceBgColor: '#C39C6B', accentLineColor: '#C39C6B' },
+      t14:       { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#C97178', priceBgColor: '#2B1B1E', accentLineColor: '#C39C6B' },
+      t15:       { titleColor: '#FFFFFF', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#C39C6B', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
+      t16:       { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#2B1B1E', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
+      t17:       { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#2B1B1E', badgeBgColor: '#C39C6B', priceBgColor: '#C39C6B', accentLineColor: '#C39C6B' },
+      t18:       { titleColor: '#C97178', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#2B1B1E', priceBgColor: '#2B1B1E', accentLineColor: '#C39C6B' },
+      t19:       { titleColor: '#FFFFFF', descColor: '#FAF7F6', priceColor: '#2B1B1E', badgeBgColor: '#2B1B1E', priceBgColor: '#FAF7F6', accentLineColor: '#C39C6B' },
+      t20:       { titleColor: '#FFFFFF', descColor: '#FFFFFF', priceColor: '#2B1B1E', badgeBgColor: '#C39C6B', priceBgColor: '#C39C6B', accentLineColor: '#C39C6B' },
+      t21:       { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#C97178', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
+      t22:       { titleColor: '#FFFFFF', descColor: '#FFFFFF', priceColor: '#2B1B1E', badgeBgColor: '#C39C6B', priceBgColor: '#C39C6B', accentLineColor: '#C39C6B' },
+      t23:       { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#2B1B1E', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
+      t24:       { titleColor: '#C39C6B', descColor: '#FAF7F6', priceColor: '#2B1B1E', badgeBgColor: '#C39C6B', priceBgColor: '#C39C6B', accentLineColor: '#C39C6B' }
+    };
+
     const state = {
       format: '4:5',
       template: 'producto',
       bgStyle: 'impact',
-      titleColor: '#2B1B1E',
-      descColor: '#FFFFFF',
-      priceColor: '#C97178',
-      badgeBgColor: '#C97178',
-      priceBgColor: '#2B1B1E',
-      accentLineColor: '#C39C6B',
+      ...templatePalettes.producto,
       ...presets.redvelvet,
       noteText: 'Nota: Pedidos con 24h de anticipación • Domicilios disponibles',
       ctas: [
@@ -415,6 +445,35 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       ],
       photoDataUrl: null
     };
+
+    let logoDataUrl = 'logo-monveda.jpg';
+    let embeddedFontsCss = null;
+
+    function syncColorInputs() {
+      COLOR_KEYS.forEach(k => {
+        const el = document.getElementById(k);
+        if (el && state[k]) el.value = state[k];
+      });
+    }
+
+    function applyTemplatePalette(templateId) {
+      const palette = templatePalettes[templateId] || templatePalettes.producto;
+      Object.assign(state, palette);
+      syncColorInputs();
+    }
+
+    function isLightColor(hex) {
+      const clean = String(hex || '').replace('#', '');
+      if (clean.length !== 6) return false;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 165;
+    }
+
+    function getContrastText(bgHex) {
+      return isLightColor(bgHex) ? '#2B1B1E' : '#FFFFFF';
+    }
 
     const dimensions = {
       '4:5': { w: 1080, h: 1350 },
@@ -454,15 +513,17 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
               <circle cx="0" cy="0" r="88"/>
             </clipPath>
           </defs>
-          <circle cx="0" cy="0" r="90" fill="#FFFFFF"/>
-          <image href="logo-monveda.jpg" x="-88" y="-88" width="176" height="176" preserveAspectRatio="xMidYMid slice" clip-path="url(#logoCircleClip)"/>
+          <circle cx="0" cy="0" r="92" fill="#FFFFFF" stroke="${state.accentLineColor}" stroke-width="3"/>
+          <image href="${logoDataUrl}" x="-88" y="-88" width="176" height="176" preserveAspectRatio="xMidYMid slice" clip-path="url(#logoCircleClip)"/>
         </g>
       `;
     }
 
-    function buildDefs(clipXml) {
+    function buildDefs(clipXml, extraStyleCss = '') {
+      const styleTag = extraStyleCss ? `<style>${extraStyleCss}</style>` : '';
       return `
         <defs>
+          ${styleTag}
           ${clipXml}
           <filter id="softShadow" x="-10%" y="-10%" width="125%" height="125%">
             <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#2B1B1E" flood-opacity="0.12"/>
@@ -495,14 +556,14 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
           <!-- Onda inferior -->
           <path d="M0,${h} L${w},${h} L${w},${h-110} Q${w*0.75},${h-160} ${w*0.5},${h-110} T0,${h-110} Z" fill="#2B1B1E" opacity="0.08"/>
           <!-- Destellos dorados grandes y pequeños -->
-          <path d="M95,160 L103,180 L123,188 L103,196 L95,216 L87,196 L67,188 L87,180 Z" fill="#C39C6B" opacity="0.85"/>
-          <path d="M${w-95},250 L${w-88},266 L${w-72},273 L${w-88},280 L${w-95},296 L${w-102},280 L${w-118},273 L${w-102},266 Z" fill="#C39C6B" opacity="0.85"/>
-          <path d="M120,${h-260} L125,${h-248} L137,${h-243} L125,${h-238} L120,${h-226} L115,${h-238} L103,${h-243} L115,${h-248} Z" fill="#C39C6B" opacity="0.75"/>
+          <path d="M95,160 L103,180 L123,188 L103,196 L95,216 L87,196 L67,188 L87,180 Z" fill="${state.accentLineColor}" opacity="0.85"/>
+          <path d="M${w-95},250 L${w-88},266 L${w-72},273 L${w-88},280 L${w-95},296 L${w-102},280 L${w-118},273 L${w-102},266 Z" fill="${state.accentLineColor}" opacity="0.85"/>
+          <path d="M120,${h-260} L125,${h-248} L137,${h-243} L125,${h-238} L120,${h-226} L115,${h-238} L103,${h-243} L115,${h-248} Z" fill="${state.accentLineColor}" opacity="0.75"/>
           <!-- Lunares decorativos -->
           <circle cx="150" cy="130" r="6" fill="#FFFFFF" opacity="0.45"/>
-          <circle cx="175" cy="148" r="4" fill="#C39C6B" opacity="0.65"/>
+          <circle cx="175" cy="148" r="4" fill="${state.accentLineColor}" opacity="0.65"/>
           <circle cx="${w-150}" cy="160" r="7" fill="#FFFFFF" opacity="0.45"/>
-          <circle cx="${w-175}" cy="182" r="4" fill="#C39C6B" opacity="0.65"/>
+          <circle cx="${w-175}" cy="182" r="4" fill="${state.accentLineColor}" opacity="0.65"/>
           <!-- Corazón sutil -->
           <path d="M${w-110},125 C${w-116},118 ${w-128},121 ${w-128},129 C${w-128},137 ${w-110},146 ${w-110},146 C${w-110},146 ${w-92},137 ${w-92},129 C${w-92},121 ${w-104},118 ${w-110},125 Z" fill="#FFFFFF" opacity="0.35"/>
           <!-- Esquinas ornamentales -->
@@ -518,7 +579,7 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       if (state.bgStyle === 'chocolate') {
         return `
           <rect width="${w}" height="${h}" fill="#2B1B1E"/>
-          <circle cx="${w/2}" cy="${h*0.45}" r="${w*0.55}" fill="#C39C6B" opacity="0.14"/>
+          <circle cx="${w/2}" cy="${h*0.45}" r="${w*0.55}" fill="${state.accentLineColor}" opacity="0.14"/>
           <circle cx="${w/2}" cy="${h*0.45}" r="${w*0.35}" fill="#C97178" opacity="0.12"/>
         `;
       }
@@ -572,14 +633,14 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       const cx = x + pw / 2;
       const cy = y + ph / 2;
       return `
-        <rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="${rx}" fill="#FAF7F6" stroke="#C39C6B" stroke-width="4" stroke-dasharray="14 10"/>
+        <rect x="${x}" y="${y}" width="${pw}" height="${ph}" rx="${rx}" fill="#FAF7F6" stroke="${state.accentLineColor}" stroke-width="4" stroke-dasharray="14 10" clip-path="url(#${clipId})"/>
         <g transform="translate(${cx}, ${cy - 20})" opacity="0.9">
           <ellipse cx="0" cy="70" rx="110" ry="18" fill="#E8D5D7"/>
           <rect x="-85" y="10" width="170" height="58" rx="12" fill="#C97178"/>
           <path d="M-85,22 Q-60,42 -35,22 T15,22 T65,22 L85,22 L85,10 Q0,0 -85,10 Z" fill="#FFFFFF"/>
           <rect x="-58" y="-32" width="116" height="44" rx="10" fill="#D48188"/>
           <path d="M-58,-20 Q-35,-4 -12,-20 T34,-20 L58,-20 L58,-32 Q0,-40 -58,-32 Z" fill="#FAF7F6"/>
-          <circle cx="0" cy="-46" r="14" fill="#C39C6B"/>
+          <circle cx="0" cy="-46" r="14" fill="${state.accentLineColor}"/>
           <circle cx="-22" cy="-38" r="9" fill="#C97178"/>
           <circle cx="22" cy="-38" r="9" fill="#C97178"/>
         </g>
@@ -587,9 +648,10 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       `;
     }
 
-    function buildNote(x, y) {
+    function buildNote(x, y, fillColor = null) {
       if (!state.noteText.trim()) return '';
-      return `<g id="Notas"><text x="${x}" y="${y}" text-anchor="start" font-family="'Montserrat', sans-serif" font-size="16" font-weight="500" font-style="italic" fill="#6E6568">${escapeXml(state.noteText)}</text></g>`;
+      const color = fillColor || state.descColor;
+      return `<g id="Notas"><text x="${x}" y="${y}" text-anchor="start" font-family="'Montserrat', sans-serif" font-size="16" font-weight="500" font-style="italic" fill="${color}" opacity="0.88">${escapeXml(state.noteText)}</text></g>`;
     }
 
     function buildCtaButtons(startX, baseY, maxW) {
@@ -605,12 +667,13 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
             const x = startX + idx * (btnW + gap);
             const isPrimary = idx === 0;
             const fill = isPrimary ? '#2B1B1E' : '#FFFFFF';
-            const stroke = isPrimary ? 'none' : '#C39C6B';
+            const stroke = isPrimary ? state.accentLineColor : state.accentLineColor;
+            const strokeW = isPrimary ? '2' : '2.5';
             const textFill = isPrimary ? '#FFFFFF' : '#2B1B1E';
             const href = escapeXml(c.url.trim() || '#');
             return `
               <a href="${href}" target="_blank">
-                <rect x="${x}" y="${baseY}" width="${btnW}" height="${btnH}" rx="25" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+                <rect x="${x}" y="${baseY}" width="${btnW}" height="${btnH}" rx="25" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>
                 <text x="${x + btnW/2}" y="${baseY + 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="18" font-weight="700" fill="${textFill}">${escapeXml(c.label)}</text>
               </a>
             `;
@@ -619,37 +682,44 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       `;
     }
 
-    function buildSvg() {
+    function buildStarburstPath(cx, cy, outerR, innerR, points = 16) {
+      const pts = [];
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = (i * Math.PI) / points - Math.PI / 2;
+        pts.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
+      }
+      return `M ${pts.join(' L ')} Z`;
+    }
+
+    function buildSvg(extraStyleCss = '') {
       const { w, h } = dimensions[state.format];
       const isStory = state.format === '9:16';
       const isSquare = state.format === '1:1';
       const bgLayer = buildBackground(w, h);
       const descLines = wrapText(state.descText, 46);
+      const badgeTextColor = getContrastText(state.badgeBgColor);
 
       // PLANTILLA 1: CLÁSICO STICKER
       if (state.template === 'producto') {
         const badgeY = isStory ? 210 : 115;
         const titleY = isStory ? 335 : 225;
-        const photoY = isStory ? 420 : (isSquare ? 280 : 300);
-        const photoH = isStory ? 740 : (isSquare ? 400 : 550);
+        const photoY = isStory ? 420 : (isSquare ? 275 : 300);
+        const photoH = isStory ? 740 : (isSquare ? 390 : 550);
         const photoW = 800;
         const photoX = (w - photoW) / 2;
-        const priceY = photoY + photoH + (isStory ? 110 : 85);
+        const priceY = photoY + photoH + (isStory ? 110 : 80);
         const descStartY = priceY + 60;
         const ctaY = h - (isStory ? 210 : 115);
 
-        const descSvg = descLines.map((line, i) =>
-          `<text x="${w/2}" y="${descStartY + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="23" font-weight="600" fill="#2E2B2C">${escapeXml(line)}</text>`
-        ).join('');
-
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="36"/></clipPath>`)}
+  ${buildDefs(`<clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="36"/></clipPath>`, extraStyleCss)}
   <g id="Fondo">
     ${bgLayer}
     <circle cx="${w/2}" cy="${photoY + photoH/2}" r="${photoW*0.68}" fill="url(#glowGrad)"/>
-    <rect x="26" y="26" width="${w - 52}" height="${h - 52}" rx="30" fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
-    <rect x="36" y="36" width="${w - 72}" height="${h - 72}" rx="24" fill="none" stroke="#C97178" stroke-width="1" opacity="0.5"/>
+    <rect x="26" y="26" width="${w - 52}" height="${h - 52}" rx="30" fill="none" stroke="${state.accentLineColor}" stroke-width="3"/>
+    <rect x="36" y="36" width="${w - 72}" height="${h - 72}" rx="24" fill="none" stroke="${state.accentLineColor}" stroke-width="1" opacity="0.5"/>
     ${buildDecorations(w, h)}
   </g>
   <g id="Marco_Trasero" transform="rotate(-2.5 ${w/2} ${photoY + photoH/2})" filter="url(#softShadow)">
@@ -659,7 +729,7 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
   <g id="Textos">
     <g id="Etiqueta_Superior" filter="url(#badgeShadow)">
       <rect x="${w/2 - 230}" y="${badgeY - 36}" width="460" height="52" rx="26" fill="${state.badgeBgColor}" stroke="${state.accentLineColor}" stroke-width="3"/>
-      <text x="${w/2}" y="${badgeY}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="21" font-weight="700" letter-spacing="2.5" fill="#FFFFFF">${escapeXml(state.badgeText)}</text>
+      <text x="${w/2}" y="${badgeY}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="21" font-weight="700" letter-spacing="2.5" fill="${badgeTextColor}">${escapeXml(state.badgeText)}</text>
     </g>
     <g id="Titulo_Principal" filter="url(#badgeShadow)">
       <text x="${w/2 + 4}" y="${titleY + 5}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="74" font-weight="700" fill="#2B1B1E" opacity="0.35">${escapeXml(state.titleText)}</text>
@@ -685,8 +755,8 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       if (state.template === 'promo') {
         const cardX = 80;
         const cardW = w - 160;
-        const cardY = isStory ? 260 : 140;
-        const cardH = h - cardY - (isStory ? 260 : 185);
+        const cardY = isStory ? 260 : (isSquare ? 115 : 140);
+        const cardH = h - cardY - (isStory ? 260 : 180);
         const photoX = cardX + 40;
         const photoY = cardY + 40;
         const photoW = cardW - 80;
@@ -694,32 +764,36 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         const textBaseY = photoY + photoH + 75;
 
         const descSvg = descLines.map((line, i) =>
-          `<text x="${w/2}" y="${textBaseY + 56 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="500" fill="#2E2B2C">${escapeXml(line)}</text>`
+          `<text x="${w/2}" y="${textBaseY + 56 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="500" fill="${state.descColor}">${escapeXml(line)}</text>`
         ).join('');
 
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="24"/></clipPath>`)}
+  ${buildDefs(`<clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="24"/></clipPath>`, extraStyleCss)}
   <g id="Fondo">${bgLayer}${buildDecorations(w, h)}</g>
   <g id="Tarjeta_Editorial" filter="url(#softShadow)">
-    <rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="36" fill="#FFFFFF" stroke="url(#goldGrad)" stroke-width="3"/>
+    <rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="36" fill="#FFFFFF" stroke="${state.accentLineColor}" stroke-width="3.5"/>
   </g>
-  <g id="Foto_Producto">${buildPhoto(photoX, photoY, photoW, photoH, 'photoClip', 24)}</g>
+  <g id="Marco_Trasero" transform="rotate(-1.8 ${w/2} ${photoY + photoH/2})">
+    <rect x="${photoX - 6}" y="${photoY - 6}" width="${photoW + 12}" height="${photoH + 12}" rx="28" fill="${state.accentLineColor}" opacity="0.25"/>
+  </g>
+  <g id="Foto_Producto">${buildPhoto(photoX, photoY, photoW, photoH, 'photoClip', 24)}<rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="24" fill="none" stroke="${state.accentLineColor}" stroke-width="2.5"/></g>
   <g id="Textos">
-    <g id="Etiqueta_Superior">
-      <rect x="${w/2 - 220}" y="${cardY - 26}" width="440" height="52" rx="26" fill="#2E2B2C"/>
-      <text x="${w/2}" y="${cardY + 8}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="2.5" fill="#FFFFFF">${escapeXml(state.badgeText)}</text>
+    <g id="Etiqueta_Superior" filter="url(#badgeShadow)">
+      <rect x="${w/2 - 220}" y="${cardY - 26}" width="440" height="52" rx="26" fill="${state.badgeBgColor}" stroke="${state.accentLineColor}" stroke-width="2.5"/>
+      <text x="${w/2}" y="${cardY + 8}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="2.5" fill="${badgeTextColor}">${escapeXml(state.badgeText)}</text>
     </g>
     <g id="Titulo_Principal">
-      <text x="${w/2}" y="${textBaseY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="60" font-weight="700" fill="#2E2B2C">${escapeXml(state.titleText)}</text>
+      <text x="${w/2}" y="${textBaseY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="60" font-weight="700" fill="${state.titleColor}">${escapeXml(state.titleText)}</text>
     </g>
     <g id="Descripcion">${descSvg}</g>
-    <g id="Sello_Precio" transform="translate(${cardX + cardW - 75}, ${photoY + photoH - 20})">
-      <circle cx="0" cy="0" r="88" fill="#C97178" stroke="#FFFFFF" stroke-width="8"/>
-      <text x="0" y="12" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="36" font-weight="800" fill="#FFFFFF">${escapeXml(state.priceText)}</text>
+    <g id="Sello_Precio" transform="translate(${cardX + cardW - 75}, ${photoY + photoH - 20})" filter="url(#badgeShadow)">
+      <circle cx="0" cy="0" r="88" fill="${state.priceBgColor}" stroke="#FFFFFF" stroke-width="8"/>
+      <circle cx="0" cy="0" r="78" fill="none" stroke="${state.accentLineColor}" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="0" y="12" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="36" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
     </g>
     ${buildCtaButtons(cardX, h - 125, w - 380)}
-    ${buildNote(cardX, h - 52)}
+    ${buildNote(cardX, h - 52, (state.bgStyle === 'cream' || state.bgStyle === 'rose' || state.bgStyle === 'stripes' || state.bgStyle === 'bicolor') ? '#2B1B1E' : '#FFFFFF')}
   </g>
   ${buildLogoSvg(w - 165, h - 180, 1.3)}
 </svg>`;
@@ -730,39 +804,42 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         const polW = 740;
         const polH = isStory ? 860 : (isSquare ? 520 : 680);
         const polX = (w - polW) / 2;
-        const polY = isStory ? 340 : 190;
+        const polY = isStory ? 340 : (isSquare ? 155 : 190);
         const imgPad = 36;
         const imgH = polH - 150;
 
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="polClip"><rect x="${polX + imgPad}" y="${polY + imgPad}" width="${polW - imgPad*2}" height="${imgH}" rx="12"/></clipPath>`)}
+  ${buildDefs(`<clipPath id="polClip"><rect x="${polX + imgPad}" y="${polY + imgPad}" width="${polW - imgPad*2}" height="${imgH}" rx="12"/></clipPath>`, extraStyleCss)}
   <g id="Fondo">
     ${bgLayer}
+    <circle cx="${w/2}" cy="${polY + polH/2}" r="${polW*0.65}" fill="url(#glowGrad)"/>
     ${buildDecorations(w, h)}
   </g>
+  <g id="Marco_Trasero" transform="rotate(2 ${w/2} ${polY + polH/2})" filter="url(#softShadow)">
+    <rect x="${polX - 8}" y="${polY - 8}" width="${polW + 16}" height="${polH + 16}" rx="20" fill="${state.accentLineColor}" opacity="0.45"/>
+  </g>
   <g id="Polaroid" transform="rotate(-2 ${w/2} ${polY + polH/2})" filter="url(#softShadow)">
-    <rect x="${polX}" y="${polY}" width="${polW}" height="${polH}" rx="16" fill="#FFFFFF" stroke="#E8D5D7" stroke-width="2"/>
+    <rect x="${polX}" y="${polY}" width="${polW}" height="${polH}" rx="16" fill="#FFFFFF" stroke="${state.accentLineColor}" stroke-width="2.5"/>
     <!-- Cinta adhesiva superior -->
-    <rect x="${w/2 - 90}" y="${polY - 22}" width="180" height="44" rx="4" fill="url(#goldGrad)" opacity="0.85"/>
-    ${state.photoDataUrl
-      ? `<image href="${state.photoDataUrl}" x="${polX + imgPad}" y="${polY + imgPad}" width="${polW - imgPad*2}" height="${imgH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#polClip)"/>`
-      : `<rect x="${polX + imgPad}" y="${polY + imgPad}" width="${polW - imgPad*2}" height="${imgH}" rx="12" fill="#FAF7F6" stroke="#C97178" stroke-width="3" stroke-dasharray="12 8"/>
-         <text x="${w/2}" y="${polY + imgPad + imgH/2}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="24" font-weight="600" fill="#C97178">Sube aquí la foto del postre</text>`
-    }
-    <text x="${w/2}" y="${polY + polH - 52}" text-anchor="middle" font-family="'Dancing Script', cursive" font-size="48" font-weight="700" fill="#2B1B1E">${escapeXml(state.titleText)}</text>
+    <rect x="${w/2 - 90}" y="${polY - 22}" width="180" height="44" rx="4" fill="${state.accentLineColor}" opacity="0.88"/>
+    <g id="Foto_Producto">
+      ${buildPhoto(polX + imgPad, polY + imgPad, polW - imgPad*2, imgH, 'polClip', 12)}
+    </g>
+    <text x="${w/2}" y="${polY + polH - 52}" text-anchor="middle" font-family="'Dancing Script', cursive" font-size="52" font-weight="700" fill="${state.titleColor}">${escapeXml(state.titleText)}</text>
   </g>
   <g id="Textos">
     <g id="Etiqueta_Superior" filter="url(#badgeShadow)">
-      <rect x="${w/2 - 220}" y="${isStory ? 180 : 75}" width="440" height="50" rx="25" fill="#2B1B1E"/>
-      <text x="${w/2}" y="${isStory ? 212 : 107}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="2.5" fill="#FFFFFF">${escapeXml(state.badgeText)}</text>
+      <rect x="${w/2 - 220}" y="${isStory ? 180 : 65}" width="440" height="50" rx="25" fill="${state.badgeBgColor}" stroke="${state.accentLineColor}" stroke-width="2.5"/>
+      <text x="${w/2}" y="${isStory ? 212 : 97}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="2.5" fill="${badgeTextColor}">${escapeXml(state.badgeText)}</text>
     </g>
     <g id="Sello_Precio" transform="translate(${polX + polW - 40}, ${polY + 40})" filter="url(#badgeShadow)">
-      <circle cx="0" cy="0" r="82" fill="url(#roseGrad)" stroke="#FFFFFF" stroke-width="6"/>
-      <text x="0" y="12" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="34" font-weight="800" fill="#FFFFFF">${escapeXml(state.priceText)}</text>
+      <circle cx="0" cy="0" r="82" fill="${state.priceBgColor}" stroke="#FFFFFF" stroke-width="6"/>
+      <circle cx="0" cy="0" r="72" fill="none" stroke="${state.accentLineColor}" stroke-width="2"/>
+      <text x="0" y="12" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="34" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
     </g>
     <g id="Descripcion">
-      ${descLines.map((line, i) => `<text x="${w/2}" y="${polY + polH + 65 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="600" fill="#2B1B1E">${escapeXml(line)}</text>`).join('')}
+      ${descLines.map((line, i) => `<text x="${w/2}" y="${polY + polH + 62 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="600" fill="${state.descColor}">${escapeXml(line)}</text>`).join('')}
     </g>
     ${buildCtaButtons(75, h - 130, w - 380)}
     ${buildNote(75, h - 55)}
@@ -774,30 +851,37 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       // PLANTILLA 5: MENÚ / SABORES
       if (state.template === 'menu') {
         const cx = w / 2;
-        const cy = isStory ? 620 : (isSquare ? 430 : 480);
-        const r = isStory ? 270 : (isSquare ? 190 : 230);
+        const cy = isStory ? 620 : (isSquare ? 410 : 480);
+        const r = isStory ? 270 : (isSquare ? 175 : 230);
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="circleClip"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>`)}
+  ${buildDefs(`<clipPath id="circleClip"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>`, extraStyleCss)}
   <g id="Fondo">
     ${bgLayer}
-    <rect x="40" y="40" width="${w - 80}" height="${h - 80}" rx="32" fill="#FFFFFF" opacity="0.92" filter="url(#softShadow)"/>
-    <rect x="52" y="52" width="${w - 104}" height="${h - 104}" rx="24" fill="none" stroke="url(#goldGrad)" stroke-width="2.5"/>
+    <rect x="40" y="40" width="${w - 80}" height="${h - 80}" rx="32" fill="#FFFFFF" opacity="0.95" filter="url(#softShadow)"/>
+    <rect x="52" y="52" width="${w - 104}" height="${h - 104}" rx="24" fill="none" stroke="${state.accentLineColor}" stroke-width="2.5"/>
+    ${buildDecorations(w, h)}
   </g>
   <g id="Foto_Producto" filter="url(#softShadow)">
-    <circle cx="${cx}" cy="${cy}" r="${r + 12}" fill="none" stroke="url(#goldGrad)" stroke-width="4"/>
-    ${state.photoDataUrl
-      ? `<image href="${state.photoDataUrl}" x="${cx - r}" y="${cy - r}" width="${r*2}" height="${r*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#circleClip)"/>`
-      : `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FAF7F6" stroke="#C97178" stroke-width="3" stroke-dasharray="12 8"/>
-         <text x="${cx}" y="${cy}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="600" fill="#C97178">Foto del postre</text>`
-    }
+    <circle cx="${cx}" cy="${cy}" r="${r + 14}" fill="none" stroke="${state.accentLineColor}" stroke-width="4"/>
+    <circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="none" stroke="${state.accentLineColor}" stroke-width="1.5" opacity="0.6"/>
+    ${buildPhoto(cx - r, cy - r, r * 2, r * 2, 'circleClip', r)}
   </g>
   <g id="Textos">
-    <text x="${cx}" y="${isStory ? 210 : 125}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="4" fill="#C97178">${escapeXml(state.badgeText)}</text>
-    <text x="${cx}" y="${isStory ? 285 : 195}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="64" font-weight="700" fill="#2B1B1E">${escapeXml(state.titleText)}</text>
-    ${descLines.map((line, i) => `<text x="${cx}" y="${cy + r + 70 + i * 34}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="23" font-weight="600" fill="#2B1B1E">${escapeXml(line)}</text>`).join('')}
-    <rect x="${cx - 140}" y="${cy + r + 175}" width="280" height="68" rx="34" fill="url(#roseGrad)" filter="url(#badgeShadow)"/>
-    <text x="${cx}" y="${cy + r + 221}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="40" font-weight="800" fill="#FFFFFF">${escapeXml(state.priceText)}</text>
+    <g id="Etiqueta_Superior">
+      <rect x="${cx - 210}" y="${isStory ? 168 : 82}" width="420" height="44" rx="22" fill="${state.badgeBgColor}"/>
+      <text x="${cx}" y="${isStory ? 197 : 111}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="19" font-weight="700" letter-spacing="3.5" fill="${badgeTextColor}">${escapeXml(state.badgeText)}</text>
+    </g>
+    <g id="Titulo_Principal">
+      <text x="${cx}" y="${isStory ? 285 : 192}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="64" font-weight="700" fill="${state.titleColor}">${escapeXml(state.titleText)}</text>
+    </g>
+    <g id="Descripcion">
+      ${descLines.map((line, i) => `<text x="${cx}" y="${cy + r + 58 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="600" fill="${state.descColor}">${escapeXml(line)}</text>`).join('')}
+    </g>
+    <g id="Precio_Destacado" filter="url(#badgeShadow)">
+      <rect x="${cx - 150}" y="${cy + r + 158}" width="300" height="68" rx="34" fill="${state.priceBgColor}" stroke="${state.accentLineColor}" stroke-width="3"/>
+      <text x="${cx}" y="${cy + r + 205}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="40" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
+    </g>
     ${buildCtaButtons(75, h - 135, w - 380)}
     ${buildNote(75, h - 62)}
   </g>
@@ -808,33 +892,40 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       // PLANTILLA 6: PROMO EXPLOSIVA (SCROLL-STOPPER)
       if (state.template === 'explosivo') {
         const photoW = 820;
-        const photoH = isStory ? 760 : (isSquare ? 420 : 560);
+        const photoH = isStory ? 760 : (isSquare ? 410 : 560);
         const photoX = (w - photoW) / 2;
-        const photoY = isStory ? 410 : 270;
+        const photoY = isStory ? 410 : (isSquare ? 250 : 270);
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="expClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="40"/></clipPath>`)}
+  ${buildDefs(`<clipPath id="expClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="40"/></clipPath>`, extraStyleCss)}
   <g id="Fondo">
     ${bgLayer}
-    <circle cx="${w/2}" cy="${photoY + photoH/2}" r="420" fill="#FFFFFF" opacity="0.16"/>
+    <circle cx="${w/2}" cy="${photoY + photoH/2}" r="440" fill="url(#glowGrad)"/>
     ${buildDecorations(w, h)}
+  </g>
+  <g id="Marco_Trasero" transform="rotate(-2.5 ${w/2} ${photoY + photoH/2})" filter="url(#softShadow)">
+    <rect x="${photoX - 10}" y="${photoY - 10}" width="${photoW + 20}" height="${photoH + 20}" rx="44" fill="${state.accentLineColor}"/>
   </g>
   <g id="Foto_Producto" filter="url(#softShadow)">
     ${buildPhoto(photoX, photoY, photoW, photoH, 'expClip', 40)}
     <rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="40" fill="none" stroke="#FFFFFF" stroke-width="8"/>
   </g>
   <g id="Textos">
-    <g transform="rotate(-2 ${w/2} 110)" filter="url(#badgeShadow)">
-      <rect x="${w/2 - 260}" y="${isStory ? 160 : 75}" width="520" height="58" rx="12" fill="url(#goldGrad)"/>
-      <text x="${w/2}" y="${isStory ? 198 : 113}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="24" font-weight="800" letter-spacing="3" fill="#2B1B1E">${escapeXml(state.badgeText)}</text>
+    <g id="Etiqueta_Superior" transform="rotate(-2 ${w/2} 110)" filter="url(#badgeShadow)">
+      <rect x="${w/2 - 260}" y="${isStory ? 160 : 65}" width="520" height="58" rx="12" fill="${state.badgeBgColor}" stroke="${state.accentLineColor}" stroke-width="2.5"/>
+      <text x="${w/2}" y="${isStory ? 198 : 103}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="24" font-weight="800" letter-spacing="3" fill="${badgeTextColor}">${escapeXml(state.badgeText)}</text>
     </g>
-    <text x="${w/2}" y="${isStory ? 330 : 215}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="78" font-weight="700" fill="none" stroke="#2B1B1E" stroke-width="16" stroke-linejoin="round">${escapeXml(state.titleText)}</text>
-    <text x="${w/2}" y="${isStory ? 330 : 215}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="78" font-weight="700" fill="#FFFFFF">${escapeXml(state.titleText)}</text>
-    <g transform="translate(${w - 170}, ${photoY + 30}) rotate(6)" filter="url(#badgeShadow)">
-      <rect x="-125" y="-48" width="250" height="96" rx="48" fill="#2B1B1E" stroke="#FFFFFF" stroke-width="6"/>
-      <text x="0" y="14" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="44" font-weight="800" fill="#FFFFFF">${escapeXml(state.priceText)}</text>
+    <g id="Titulo_Principal">
+      <text x="${w/2}" y="${isStory ? 330 : 205}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="78" font-weight="700" fill="none" stroke="#2B1B1E" stroke-width="16" stroke-linejoin="round">${escapeXml(state.titleText)}</text>
+      <text x="${w/2}" y="${isStory ? 330 : 205}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="78" font-weight="700" fill="${state.titleColor}">${escapeXml(state.titleText)}</text>
     </g>
-    ${descLines.map((line, i) => `<text x="${w/2}" y="${photoY + photoH + 62 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">${escapeXml(line)}</text>`).join('')}
+    <g id="Precio_Destacado" transform="translate(${w - 170}, ${photoY + 30}) rotate(6)" filter="url(#badgeShadow)">
+      <rect x="-125" y="-48" width="250" height="96" rx="48" fill="${state.priceBgColor}" stroke="#FFFFFF" stroke-width="6"/>
+      <text x="0" y="14" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="44" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
+    </g>
+    <g id="Descripcion">
+      ${descLines.map((line, i) => `<text x="${w/2}" y="${photoY + photoH + 58 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="23" font-weight="700" fill="${state.descColor}">${escapeXml(line)}</text>`).join('')}
+    </g>
     ${buildCtaButtons(75, h - 135, w - 380)}
     ${buildNote(75, h - 62)}
   </g>
@@ -842,67 +933,215 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
 </svg>`;
       }
 
-      // PLANTILLAS 07 - 24 (Motor parametrizado de diseños boutique)
+      // PLANTILLAS 07 - 24 (Motor parametrizado con geometrías diferenciadas)
       const variants = {
-        t07: { frame: 'double', titleFont: 'Playfair Display', titleColor: '#2B1B1E', priceStyle: 'pill', rotate: 0, cardBg: '#FFFFFF' },
-        t08: { frame: 'ribbon', titleFont: 'Montserrat', titleColor: '#FFFFFF', priceStyle: 'circle', rotate: -3, cardBg: 'none' },
-        t09: { frame: 'circle', titleFont: 'Dancing Script', titleColor: '#2B1B1E', priceStyle: 'pill', rotate: 0, cardBg: '#FAF7F6' },
-        t10: { frame: 'double', titleFont: 'Dancing Script', titleColor: '#C97178', priceStyle: 'circle', rotate: 0, cardBg: '#FFFFFF' },
-        t11: { frame: 'minimal', titleFont: 'Playfair Display', titleColor: '#2B1B1E', priceStyle: 'clean', rotate: 0, cardBg: '#FFFFFF' },
-        t12: { frame: 'double', titleFont: 'Playfair Display', titleColor: '#FFFFFF', priceStyle: 'corner', rotate: 2, cardBg: 'none' },
-        t13: { frame: 'dark', titleFont: 'Playfair Display', titleColor: '#FFFFFF', priceStyle: 'gold', rotate: 0, cardBg: '#2B1B1E' },
-        t14: { frame: 'arch', titleFont: 'Dancing Script', titleColor: '#2B1B1E', priceStyle: 'pill', rotate: 0, cardBg: '#FFFFFF' },
-        t15: { frame: 'banner', titleFont: 'Montserrat', titleColor: '#FFFFFF', priceStyle: 'circle', rotate: 0, cardBg: '#FFFFFF' },
-        t16: { frame: 'polaroid', titleFont: 'Dancing Script', titleColor: '#2B1B1E', priceStyle: 'corner', rotate: 3, cardBg: '#FFFFFF' },
-        t17: { frame: 'double', titleFont: 'Playfair Display', titleColor: '#2B1B1E', priceStyle: 'gold', rotate: -1, cardBg: '#FAF7F6' },
-        t18: { frame: 'minimal', titleFont: 'Playfair Display', titleColor: '#C97178', priceStyle: 'clean', rotate: 0, cardBg: '#FFFFFF' },
-        t19: { frame: 'block', titleFont: 'Montserrat', titleColor: '#FFFFFF', priceStyle: 'pill', rotate: 0, cardBg: '#C97178' },
-        t20: { frame: 'circle', titleFont: 'Playfair Display', titleColor: '#FFFFFF', priceStyle: 'gold', rotate: 0, cardBg: 'none' },
-        t21: { frame: 'capsule', titleFont: 'Dancing Script', titleColor: '#2B1B1E', priceStyle: 'circle', rotate: 0, cardBg: '#FFFFFF' },
-        t22: { frame: 'ribbon', titleFont: 'Montserrat', titleColor: '#FFFFFF', priceStyle: 'corner', rotate: -4, cardBg: 'none' },
-        t23: { frame: 'square', titleFont: 'Playfair Display', titleColor: '#2B1B1E', priceStyle: 'pill', rotate: 0, cardBg: '#FFFFFF' },
-        t24: { frame: 'dark', titleFont: 'Dancing Script', titleColor: '#C39C6B', priceStyle: 'gold', rotate: 0, cardBg: '#2B1B1E' }
+        t07: { frame: 'double',   titleFont: 'Playfair Display', priceStyle: 'pill',   rotate: 0,  cardBg: '#FFFFFF' },
+        t08: { frame: 'ribbon',   titleFont: 'Montserrat',       priceStyle: 'circle', rotate: -3, cardBg: 'none' },
+        t09: { frame: 'circle',   titleFont: 'Dancing Script',   priceStyle: 'pill',   rotate: 0,  cardBg: '#FAF7F6' },
+        t10: { frame: 'double',   titleFont: 'Dancing Script',   priceStyle: 'circle', rotate: 0,  cardBg: '#FFFFFF' },
+        t11: { frame: 'minimal',  titleFont: 'Playfair Display', priceStyle: 'clean',  rotate: 0,  cardBg: '#FFFFFF' },
+        t12: { frame: 'double',   titleFont: 'Playfair Display', priceStyle: 'corner', rotate: 2,  cardBg: 'none' },
+        t13: { frame: 'dark',     titleFont: 'Playfair Display', priceStyle: 'gold',   rotate: 0,  cardBg: '#2B1B1E' },
+        t14: { frame: 'arch',     titleFont: 'Dancing Script',   priceStyle: 'pill',   rotate: 0,  cardBg: '#FFFFFF' },
+        t15: { frame: 'banner',   titleFont: 'Montserrat',       priceStyle: 'circle', rotate: 0,  cardBg: '#FFFFFF' },
+        t16: { frame: 'polaroid', titleFont: 'Dancing Script',   priceStyle: 'corner', rotate: 3,  cardBg: '#FFFFFF' },
+        t17: { frame: 'tag',      titleFont: 'Playfair Display', priceStyle: 'tag',    rotate: -1, cardBg: '#FAF7F6' },
+        t18: { frame: 'magazine', titleFont: 'Playfair Display', priceStyle: 'clean',  rotate: 0,  cardBg: '#FFFFFF' },
+        t19: { frame: 'block',    titleFont: 'Montserrat',       priceStyle: 'pill',   rotate: 0,  cardBg: '#C97178' },
+        t20: { frame: 'circle',   titleFont: 'Playfair Display', priceStyle: 'burst',  rotate: 0,  cardBg: 'none' },
+        t21: { frame: 'capsule',  titleFont: 'Dancing Script',   priceStyle: 'circle', rotate: 0,  cardBg: '#FFFFFF' },
+        t22: { frame: 'ribbon',   titleFont: 'Montserrat',       priceStyle: 'burst',  rotate: -4, cardBg: 'none' },
+        t23: { frame: 'square',   titleFont: 'Playfair Display', priceStyle: 'pill',   rotate: 0,  cardBg: '#FFFFFF' },
+        t24: { frame: 'dark',     titleFont: 'Dancing Script',   priceStyle: 'gold',   rotate: 0,  cardBg: '#2B1B1E' }
       };
 
       if (variants[state.template]) {
         const v = variants[state.template];
-        const pW = 780;
-        const pH = isStory ? 740 : (isSquare ? 400 : 540);
+        const pW = v.frame === 'circle' ? (isStory ? 540 : (isSquare ? 370 : 480)) : (v.frame === 'polaroid' ? 680 : 780);
+        const pH = v.frame === 'circle' ? pW : (isStory ? 720 : (isSquare ? 375 : 520));
         const pX = (w - pW) / 2;
-        const pY = isStory ? 400 : 260;
-        const titleY = isStory ? 310 : 205;
-        const priceY = pY + pH + 85;
-        const isDark = v.cardBg === '#2B1B1E';
-        const descColor = (v.cardBg === 'none' || isDark) ? '#FFFFFF' : '#2B1B1E';
+        const pY = isStory ? 390 : (isSquare ? 228 : 255);
+        const titleY = v.frame === 'banner' ? (isStory ? 290 : (isSquare ? 182 : 192)) : (isStory ? 310 : 195);
+        const priceY = pY + pH + (v.frame === 'polaroid' ? 112 : 76);
+        const descStartY = (v.priceStyle === 'corner' || v.priceStyle === 'circle' || v.priceStyle === 'burst')
+          ? (pY + pH + (v.frame === 'polaroid' ? 110 : 64))
+          : (priceY + 68);
+        const fontFamily = `'${v.titleFont}', ${v.titleFont === 'Dancing Script' ? 'cursive' : (v.titleFont === 'Playfair Display' ? 'serif' : 'sans-serif')}`;
+        const titleSize = v.titleFont === 'Dancing Script' ? 82 : (v.frame === 'magazine' ? 70 : 64);
+
+        // ClipPath & border geometry según tipo de marco
+        let clipDef = '';
+        let photoOverlay = '';
+        let backingFrame = '';
+        let cardExtras = '';
+
+        if (v.frame === 'circle') {
+          const cx = w / 2;
+          const cy = pY + pH / 2;
+          const cr = pW / 2;
+          clipDef = `<clipPath id="varClip"><circle cx="${cx}" cy="${cy}" r="${cr}"/></clipPath>`;
+          backingFrame = `
+            <g id="Marco_Trasero" filter="url(#softShadow)">
+              <circle cx="${cx}" cy="${cy}" r="${cr + 22}" fill="none" stroke="${state.accentLineColor}" stroke-width="4" stroke-dasharray="14 8"/>
+              <circle cx="${cx}" cy="${cy}" r="${cr + 10}" fill="${state.accentLineColor}" opacity="0.22"/>
+            </g>`;
+          photoOverlay = `<circle cx="${cx}" cy="${cy}" r="${cr}" fill="none" stroke="${state.accentLineColor}" stroke-width="6"/>`;
+        } else if (v.frame === 'arch') {
+          // Arco invertido (plano arriba, semicircular abajo)
+          const r = pW / 2;
+          const archBottomY = pY + pH;
+          const invArchPath = `M ${pX},${pY} L ${pX + pW},${pY} L ${pX + pW},${archBottomY - r * 0.55} Q ${pX + pW},${archBottomY} ${w / 2},${archBottomY} Q ${pX},${archBottomY} ${pX},${archBottomY - r * 0.55} Z`;
+          clipDef = `<clipPath id="varClip"><path d="${invArchPath}"/></clipPath>`;
+          backingFrame = `
+            <g id="Marco_Trasero" transform="translate(10, 10)" filter="url(#softShadow)">
+              <path d="${invArchPath}" fill="${state.accentLineColor}" opacity="0.45"/>
+            </g>`;
+          photoOverlay = `<path d="${invArchPath}" fill="none" stroke="${state.accentLineColor}" stroke-width="5"/>`;
+        } else if (v.frame === 'capsule') {
+          const capRx = Math.min(pW, pH) / 2;
+          clipDef = `<clipPath id="varClip"><rect x="${pX}" y="${pY}" width="${pW}" height="${pH}" rx="${capRx}"/></clipPath>`;
+          backingFrame = `
+            <g id="Marco_Trasero" transform="rotate(-2 ${w/2} ${pY + pH/2})" filter="url(#softShadow)">
+              <rect x="${pX - 10}" y="${pY - 10}" width="${pW + 20}" height="${pH + 20}" rx="${capRx + 10}" fill="${state.accentLineColor}"/>
+            </g>`;
+          photoOverlay = `<rect x="${pX}" y="${pY}" width="${pW}" height="${pH}" rx="${capRx}" fill="none" stroke="#FFFFFF" stroke-width="6"/>`;
+        } else if (v.frame === 'polaroid') {
+          const pad = 28;
+          clipDef = `<clipPath id="varClip"><rect x="${pX + pad}" y="${pY + pad}" width="${pW - pad * 2}" height="${pH - 95}" rx="8"/></clipPath>`;
+          backingFrame = `
+            <g id="Marco_Trasero" transform="rotate(${v.rotate - 4} ${w/2} ${pY + pH/2})" filter="url(#softShadow)">
+              <rect x="${pX - 6}" y="${pY - 6}" width="${pW + 12}" height="${pH + 56}" rx="14" fill="${state.accentLineColor}" opacity="0.5"/>
+            </g>`;
+          photoOverlay = `
+            <rect x="${pX}" y="${pY}" width="${pW}" height="${pH + 44}" rx="12" fill="none" stroke="${state.accentLineColor}" stroke-width="3"/>
+            <rect x="${w/2 - 75}" y="${pY - 20}" width="150" height="36" rx="4" fill="${state.accentLineColor}" opacity="0.88"/>
+          `;
+        } else {
+          const rx = v.frame === 'square' ? 8 : (v.frame === 'minimal' || v.frame === 'magazine' ? 14 : 28);
+          clipDef = `<clipPath id="varClip"><rect x="${pX}" y="${pY}" width="${pW}" height="${pH}" rx="${rx}"/></clipPath>`;
+          backingFrame = (v.frame === 'minimal' || v.frame === 'magazine')
+            ? `<g id="Marco_Trasero"><rect x="${pX - 8}" y="${pY - 8}" width="${pW + 16}" height="${pH + 16}" rx="${rx + 4}" fill="none" stroke="${state.accentLineColor}" stroke-width="2" opacity="0.7"/></g>`
+            : `<g id="Marco_Trasero" transform="rotate(${v.rotate - 2.5} ${w/2} ${pY + pH/2})" filter="url(#softShadow)"><rect x="${pX - 10}" y="${pY - 10}" width="${pW + 20}" height="${pH + 20}" rx="${rx + 6}" fill="${state.accentLineColor}"/></g>`;
+          photoOverlay = v.frame === 'double' || v.frame === 'dark' || v.frame === 'block'
+            ? `<rect x="${pX}" y="${pY}" width="${pW}" height="${pH}" rx="${rx}" fill="none" stroke="#FFFFFF" stroke-width="5"/><rect x="${pX + 10}" y="${pY + 10}" width="${pW - 20}" height="${pH - 20}" rx="${Math.max(4, rx - 8)}" fill="none" stroke="${state.accentLineColor}" stroke-width="2" opacity="0.85"/>`
+            : `<rect x="${pX}" y="${pY}" width="${pW}" height="${pH}" rx="${rx}" fill="none" stroke="${state.accentLineColor}" stroke-width="5"/>`;
+        }
+
+        // Extras de tarjeta según estilo (banner, ribbon, magazine, dark, block)
+        if (v.frame === 'banner') {
+          const bannerBottom = isStory ? 332 : (isSquare ? 212 : 227);
+          cardExtras = `
+            <rect x="44" y="44" width="${w - 88}" height="${bannerBottom - 44}" rx="34" fill="#2B1B1E"/>
+            <rect x="44" y="${bannerBottom - 42}" width="${w - 88}" height="42" fill="#2B1B1E"/>
+            <line x1="88" y1="${bannerBottom}" x2="${w - 88}" y2="${bannerBottom}" stroke="${state.accentLineColor}" stroke-width="4"/>
+          `;
+        } else if (v.frame === 'ribbon') {
+          cardExtras = `
+            <g transform="rotate(-12 ${w/2} ${isStory ? 175 : 95})" opacity="0.22">
+              <rect x="-60" y="${isStory ? 145 : 70}" width="${w + 120}" height="74" fill="${state.accentLineColor}"/>
+            </g>
+          `;
+        } else if (v.frame === 'magazine') {
+          cardExtras = `
+            <line x1="90" y1="${titleY - 68}" x2="${w - 90}" y2="${titleY - 68}" stroke="${state.accentLineColor}" stroke-width="2"/>
+            <line x1="90" y1="${titleY + 24}" x2="${w - 90}" y2="${titleY + 24}" stroke="${state.accentLineColor}" stroke-width="1.5"/>
+          `;
+        } else if (v.frame === 'dark') {
+          cardExtras = `
+            <rect x="60" y="60" width="${w - 120}" height="${h - 120}" rx="26" fill="none" stroke="${state.accentLineColor}" stroke-width="2" opacity="0.8"/>
+            <path d="M${w/2 - 110},${titleY + 20} L${w/2 - 14},${titleY + 20} M${w/2 + 14},${titleY + 20} L${w/2 + 110},${titleY + 20}" stroke="${state.accentLineColor}" stroke-width="2"/>
+            <polygon points="${w/2},${titleY + 12} ${w/2 + 8},${titleY + 20} ${w/2},${titleY + 28} ${w/2 - 8},${titleY + 20}" fill="${state.accentLineColor}"/>
+          `;
+        } else if (v.frame === 'block') {
+          cardExtras = `<rect x="62" y="62" width="${w - 124}" height="${h - 124}" rx="26" fill="none" stroke="#FFFFFF" stroke-width="3" opacity="0.85"/>`;
+        }
+
+        // Badge superior
+        const badgeSvg = v.frame === 'ribbon'
+          ? `<g id="Etiqueta_Superior" transform="rotate(-3 ${w/2} ${isStory ? 180 : 95})" filter="url(#badgeShadow)">
+               <polygon points="${w/2 - 260},${isStory ? 156 : 72} ${w/2 + 260},${isStory ? 156 : 72} ${w/2 + 240},${isStory ? 182 : 98} ${w/2 + 260},${isStory ? 208 : 124} ${w/2 - 260},${isStory ? 208 : 124} ${w/2 - 240},${isStory ? 182 : 98}" fill="${state.badgeBgColor}" stroke="${state.accentLineColor}" stroke-width="2.5"/>
+               <text x="${w/2}" y="${isStory ? 190 : 106}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="800" letter-spacing="2.5" fill="${badgeTextColor}">${escapeXml(state.badgeText)}</text>
+             </g>`
+          : `<g id="Etiqueta_Superior" filter="url(#badgeShadow)">
+               <rect x="${w/2 - 220}" y="${isStory ? 155 : 74}" width="440" height="48" rx="${v.frame === 'square' || v.frame === 'magazine' ? 6 : 24}" fill="${state.badgeBgColor}" stroke="${state.accentLineColor}" stroke-width="2.5"/>
+               <text x="${w/2}" y="${isStory ? 186 : 105}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="2.5" fill="${badgeTextColor}">${escapeXml(state.badgeText)}</text>
+             </g>`;
+
+        // Precio según priceStyle
+        let priceSvg = '';
+        if (v.priceStyle === 'circle') {
+          priceSvg = `
+            <g id="Sello_Precio" transform="translate(${pX + pW - 45}, ${pY + pH - 25})" filter="url(#badgeShadow)">
+              <circle cx="0" cy="0" r="82" fill="${state.priceBgColor}" stroke="#FFFFFF" stroke-width="6"/>
+              <circle cx="0" cy="0" r="71" fill="none" stroke="${state.accentLineColor}" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="0" y="13" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="34" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
+            </g>`;
+        } else if (v.priceStyle === 'burst') {
+          priceSvg = `
+            <g id="Sello_Precio" transform="translate(${pX + pW - 40}, ${pY + 35}) rotate(8)" filter="url(#badgeShadow)">
+              <path d="${buildStarburstPath(0, 0, 96, 78, 16)}" fill="${state.priceBgColor}" stroke="#FFFFFF" stroke-width="5"/>
+              <text x="0" y="13" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="34" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
+            </g>`;
+        } else if (v.priceStyle === 'corner') {
+          priceSvg = `
+            <g id="Sello_Precio" transform="translate(${pX + pW - 65}, ${pY + 25}) rotate(5)" filter="url(#badgeShadow)">
+              <rect x="-130" y="-40" width="260" height="80" rx="14" fill="${state.priceBgColor}" stroke="#FFFFFF" stroke-width="5"/>
+              <text x="0" y="14" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="38" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
+            </g>`;
+        } else if (v.priceStyle === 'tag') {
+          priceSvg = `
+            <g id="Precio_Destacado" transform="translate(${w/2}, ${priceY})" filter="url(#badgeShadow)">
+              <polygon points="-155,-36 125,-36 165,0 125,36 -155,36" fill="${state.priceBgColor}" stroke="#FFFFFF" stroke-width="4"/>
+              <circle cx="128" cy="0" r="8" fill="#FFFFFF"/>
+              <text x="-10" y="13" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="38" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
+            </g>`;
+        } else if (v.priceStyle === 'clean') {
+          priceSvg = `
+            <g id="Precio_Destacado" transform="translate(${w/2}, ${priceY})">
+              <line x1="-180" y1="-34" x2="180" y2="-34" stroke="${state.accentLineColor}" stroke-width="2"/>
+              <rect x="-120" y="-26" width="240" height="58" rx="6" fill="${state.priceBgColor}"/>
+              <text x="0" y="15" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="36" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
+              <line x1="-180" y1="40" x2="180" y2="40" stroke="${state.accentLineColor}" stroke-width="2"/>
+            </g>`;
+        } else {
+          // pill / gold
+          priceSvg = `
+            <g id="Precio_Destacado" transform="translate(${w/2}, ${priceY})" filter="url(#badgeShadow)">
+              <rect x="-150" y="-42" width="300" height="84" rx="42" fill="${state.accentLineColor}" stroke="#FFFFFF" stroke-width="5"/>
+              <rect x="-142" y="-35" width="284" height="70" rx="35" fill="${state.priceBgColor}"/>
+              <text x="0" y="13" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="38" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
+            </g>`;
+        }
+
+        const photoInner = v.frame === 'polaroid'
+          ? `<rect x="${pX}" y="${pY}" width="${pW}" height="${pH + 44}" rx="12" fill="#FFFFFF"/>${buildPhoto(pX + 28, pY + 28, pW - 56, pH - 95, 'varClip', 8)}`
+          : buildPhoto(pX, pY, pW, pH, 'varClip', v.frame === 'circle' ? pW / 2 : (v.frame === 'square' ? 8 : 28));
 
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="varClip"><rect x="${pX}" y="${pY}" width="${pW}" height="${pH}" rx="${v.frame === 'circle' ? 390 : (v.frame === 'capsule' ? 200 : 28)}"/></clipPath>`)}
+  ${buildDefs(clipDef, extraStyleCss)}
   <g id="Fondo">
     ${bgLayer}
-    <circle cx="${w/2}" cy="${pY + pH/2}" r="${pW*0.65}" fill="url(#glowGrad)"/>
-    ${v.cardBg !== 'none' ? `<rect x="44" y="44" width="${w - 88}" height="${h - 88}" rx="34" fill="${v.cardBg}" filter="url(#softShadow)"/>` : ''}
-    <rect x="28" y="28" width="${w - 56}" height="${h - 56}" rx="32" fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
+    <circle cx="${w/2}" cy="${pY + pH/2}" r="${Math.max(pW, pH)*0.65}" fill="url(#glowGrad)"/>
+    ${v.cardBg !== 'none' ? `<rect x="44" y="44" width="${w - 88}" height="${h - 88}" rx="${v.frame === 'square' ? 12 : 34}" fill="${v.cardBg}" filter="url(#softShadow)"/>` : ''}
+    ${cardExtras}
+    <rect x="28" y="28" width="${w - 56}" height="${h - 56}" rx="${v.frame === 'square' ? 14 : 32}" fill="none" stroke="${state.accentLineColor}" stroke-width="3"/>
     ${buildDecorations(w, h)}
   </g>
-  <g id="Marco_Trasero" transform="rotate(${v.rotate - 2.5} ${w/2} ${pY + pH/2})" filter="url(#softShadow)">
-    <rect x="${pX - 10}" y="${pY - 10}" width="${pW + 20}" height="${pH + 20}" rx="${v.frame === 'circle' ? 390 : 34}" fill="url(#goldGrad)"/>
-  </g>
+  ${backingFrame}
   <g id="Foto_Producto" transform="rotate(${v.rotate} ${w/2} ${pY + pH/2})" filter="url(#softShadow)">
-    ${buildPhoto(pX, pY, pW, pH, 'varClip', v.frame === 'circle' ? 390 : 28)}
-    <rect x="${pX}" y="${pY}" width="${pW}" height="${pH}" rx="${v.frame === 'circle' ? 390 : (v.frame === 'capsule' ? 200 : 28)}" fill="none" stroke="url(#goldGrad)" stroke-width="5"/>
+    ${photoInner}
+    ${photoOverlay}
   </g>
   <g id="Textos">
-    <g filter="url(#badgeShadow)">
-      <rect x="${w/2 - 220}" y="${isStory ? 160 : 85}" width="440" height="48" rx="24" fill="${v.priceStyle === 'gold' ? 'url(#goldGrad)' : 'url(#roseGrad)'}"/>
-      <text x="${w/2}" y="${isStory ? 191 : 116}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="2.5" fill="#FFFFFF">${escapeXml(state.badgeText)}</text>
+    ${badgeSvg}
+    <g id="Titulo_Principal">
+      <text x="${w/2}" y="${titleY}" text-anchor="middle" font-family="${fontFamily}" font-size="${titleSize}" font-weight="700" fill="${state.titleColor}">${escapeXml(state.titleText)}</text>
     </g>
-    <text x="${w/2}" y="${titleY}" text-anchor="middle" font-family="'${v.titleFont}', ${v.titleFont === 'Dancing Script' ? 'cursive' : (v.titleFont === 'Playfair Display' ? 'serif' : 'sans-serif')}" font-size="${v.titleFont === 'Dancing Script' ? 82 : 66}" font-weight="700" fill="${v.titleColor}">${escapeXml(state.titleText)}</text>
-    <g transform="translate(${v.priceStyle === 'corner' ? pX + pW - 60 : w/2}, ${v.priceStyle === 'corner' ? pY + 20 : priceY})" filter="url(#badgeShadow)">
-      <rect x="-135" y="-38" width="270" height="76" rx="38" fill="${v.priceStyle === 'gold' ? 'url(#goldGrad)' : (v.priceStyle === 'clean' ? '#2B1B1E' : 'url(#roseGrad)')}" stroke="#FFFFFF" stroke-width="4"/>
-      <text x="0" y="13" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="38" font-weight="800" fill="#FFFFFF">${escapeXml(state.priceText)}</text>
+    ${priceSvg}
+    <g id="Descripcion">
+      ${descLines.map((line, i) => `<text x="${w/2}" y="${descStartY + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="600" fill="${state.descColor}">${escapeXml(line)}</text>`).join('')}
     </g>
-    ${descLines.map((line, i) => `<text x="${w/2}" y="${priceY + 75 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="600" fill="${descColor}">${escapeXml(line)}</text>`).join('')}
     ${buildCtaButtons(75, h - 135, w - 380)}
     ${buildNote(75, h - 62)}
   </g>
@@ -912,38 +1151,46 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
 
       // PLANTILLA 3: VITRINA ARCO
       const archW = 740;
-      const archH = isStory ? 820 : (isSquare ? 450 : 600);
+      const archH = isStory ? 820 : (isSquare ? 420 : 600);
       const archX = (w - archW) / 2;
-      const archY = isStory ? 340 : 200;
+      const archY = isStory ? 340 : (isSquare ? 165 : 200);
       const archR = archW / 2;
       const archPath = `M ${archX},${archY + archH} L ${archX},${archY + archR} A ${archR},${archR} 0 0,1 ${archX + archW},${archY + archR} L ${archX + archW},${archY + archH} Z`;
-      const infoY = archY + archH + 72;
+      const infoY = archY + archH + 68;
 
       const descSvg = descLines.map((line, i) =>
-        `<text x="${w/2}" y="${infoY + 54 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="500" fill="#2E2B2C">${escapeXml(line)}</text>`
+        `<text x="${w/2}" y="${infoY + 50 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="500" fill="${state.descColor}">${escapeXml(line)}</text>`
       ).join('');
 
       return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="archClip"><path d="${archPath}"/></clipPath>`)}
+  ${buildDefs(`<clipPath id="archClip"><path d="${archPath}"/></clipPath>`, extraStyleCss)}
   <g id="Fondo">
     ${bgLayer}
-    <rect x="36" y="36" width="${w - 72}" height="${h - 72}" rx="20" fill="none" stroke="url(#goldGrad)" stroke-width="2.5"/>
+    <circle cx="${w/2}" cy="${archY + archH/2}" r="${archW*0.65}" fill="url(#glowGrad)"/>
+    <rect x="36" y="36" width="${w - 72}" height="${h - 72}" rx="20" fill="none" stroke="${state.accentLineColor}" stroke-width="2.5"/>
     ${buildDecorations(w, h)}
   </g>
+  <g id="Marco_Trasero" transform="translate(10, 10)" filter="url(#softShadow)">
+    <path d="${archPath}" fill="${state.accentLineColor}" opacity="0.4"/>
+  </g>
   <g id="Foto_Producto" filter="url(#softShadow)">
-    ${state.photoDataUrl
-      ? `<image href="${state.photoDataUrl}" x="${archX}" y="${archY}" width="${archW}" height="${archH}" preserveAspectRatio="xMidYMid slice" clip-path="url(#archClip)"/>`
-      : `<path d="${archPath}" fill="#FFFFFF" stroke="#C69FA5" stroke-width="4" stroke-dasharray="12 10"/>
-         <text x="${w/2}" y="${archY + archH/2 + 20}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="24" font-weight="600" fill="#C69FA5">Sube aquí la foto del postre</text>`
-    }
-    <path d="${archPath}" fill="none" stroke="#C69FA5" stroke-width="5"/>
+    ${buildPhoto(archX, archY, archW, archH, 'archClip', 0)}
+    <path d="${archPath}" fill="none" stroke="${state.accentLineColor}" stroke-width="6"/>
   </g>
   <g id="Textos">
-    <text x="${w/2}" y="${isStory ? 180 : 115}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="20" font-weight="700" letter-spacing="4" fill="#C97178">${escapeXml(state.badgeText)}</text>
-    <text x="${w/2}" y="${infoY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="64" font-weight="700" fill="#2B1B1E">${escapeXml(state.titleText)}</text>
-    ${descSvg}
-    <text x="${w/2}" y="${infoY + 160}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="54" font-weight="800" fill="#C39C6B">${escapeXml(state.priceText)}</text>
+    <g id="Etiqueta_Superior" filter="url(#badgeShadow)">
+      <rect x="${w/2 - 210}" y="${isStory ? 142 : 76}" width="420" height="44" rx="22" fill="${state.badgeBgColor}" stroke="${state.accentLineColor}" stroke-width="2"/>
+      <text x="${w/2}" y="${isStory ? 171 : 105}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="19" font-weight="700" letter-spacing="3.5" fill="${badgeTextColor}">${escapeXml(state.badgeText)}</text>
+    </g>
+    <g id="Titulo_Principal">
+      <text x="${w/2}" y="${infoY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="64" font-weight="700" fill="${state.titleColor}">${escapeXml(state.titleText)}</text>
+    </g>
+    <g id="Descripcion">${descSvg}</g>
+    <g id="Precio_Destacado" filter="url(#badgeShadow)">
+      <rect x="${w/2 - 145}" y="${infoY + 130}" width="290" height="68" rx="34" fill="${state.priceBgColor}" stroke="${state.accentLineColor}" stroke-width="3"/>
+      <text x="${w/2}" y="${infoY + 177}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="42" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
+    </g>
     ${buildCtaButtons(75, h - 125, w - 380)}
     ${buildNote(75, h - 52)}
   </g>
@@ -957,38 +1204,99 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       state.ctas.forEach((cta, idx) => {
         const div = document.createElement('div');
         div.className = 'cta-item';
-        div.innerHTML = `
-          <div class="cta-item-header">
-            <span>Botón ${idx + 1}</span>
-            ${state.ctas.length > 1 ? `<button type="button" class="btn-remove" data-idx="${idx}">Eliminar</button>` : ''}
-          </div>
-          <input type="text" placeholder="Texto del botón" value="${cta.label}" data-field="label" data-idx="${idx}" />
-          <input type="url" placeholder="https://wa.me/... o enlace" value="${cta.url}" data-field="url" data-idx="${idx}" />
-        `;
+
+        const header = document.createElement('div');
+        header.className = 'cta-item-header';
+        const span = document.createElement('span');
+        span.textContent = `Botón ${idx + 1}`;
+        header.appendChild(span);
+
+        if (state.ctas.length > 1) {
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'btn-remove';
+          rmBtn.textContent = 'Eliminar';
+          rmBtn.addEventListener('click', () => {
+            state.ctas.splice(idx, 1);
+            renderCtaInputs();
+            render();
+          });
+          header.appendChild(rmBtn);
+        }
+
+        const labelInput = document.createElement('input');
+        labelInput.type = 'text';
+        labelInput.placeholder = 'Texto del botón';
+        labelInput.value = cta.label || '';
+        labelInput.addEventListener('input', e => {
+          state.ctas[idx].label = e.target.value;
+          render();
+        });
+
+        const urlInput = document.createElement('input');
+        urlInput.type = 'url';
+        urlInput.placeholder = 'https://wa.me/... o enlace';
+        urlInput.value = cta.url || '';
+        urlInput.addEventListener('input', e => {
+          state.ctas[idx].url = e.target.value;
+          render();
+        });
+
+        div.appendChild(header);
+        div.appendChild(labelInput);
+        div.appendChild(urlInput);
         container.appendChild(div);
-      });
-
-      container.querySelectorAll('input').forEach(inp => {
-        inp.addEventListener('input', e => {
-          const i = Number(e.target.dataset.idx);
-          const f = e.target.dataset.field;
-          state.ctas[i][f] = e.target.value;
-          render();
-        });
-      });
-
-      container.querySelectorAll('.btn-remove').forEach(btn => {
-        btn.addEventListener('click', e => {
-          const i = Number(e.target.dataset.idx);
-          state.ctas.splice(i, 1);
-          renderCtaInputs();
-          render();
-        });
       });
     }
 
     function render() {
       document.getElementById('previewContainer').innerHTML = buildSvg();
+    }
+
+    async function loadLogoBase64() {
+      try {
+        const res = await fetch('logo-monveda.jpg');
+        if (!res.ok) return;
+        const blob = await res.blob();
+        logoDataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+        render();
+      } catch {
+        // Mantiene ruta relativa como fallback
+      }
+    }
+
+    async function getEmbeddedFontsCss() {
+      if (embeddedFontsCss !== null) return embeddedFontsCss;
+      try {
+        const cssUrl = 'https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap';
+        const res = await fetch(cssUrl);
+        if (!res.ok) throw new Error('Font CSS error');
+        let css = await res.text();
+        const urls = [...new Set([...css.matchAll(/url\((https:\/\/[^)]+)\)/g)].map(m => m[1]))];
+        await Promise.all(urls.map(async u => {
+          try {
+            const fRes = await fetch(u);
+            if (!fRes.ok) return;
+            const fBlob = await fRes.blob();
+            const dataUrl = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(r.result);
+              r.onerror = reject;
+              r.readAsDataURL(fBlob);
+            });
+            css = css.split(u).join(dataUrl);
+          } catch {}
+        }));
+        embeddedFontsCss = css;
+      } catch {
+        embeddedFontsCss = '';
+      }
+      return embeddedFontsCss;
     }
 
     document.getElementById('addCtaBtn').addEventListener('click', () => {
@@ -1012,18 +1320,54 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       render();
     });
 
-    document.getElementById('presetSelect').addEventListener('change', e => {
-      const p = presets[e.target.value];
-      if (!p) return;
-      Object.assign(state, p);
-      document.getElementById('badgeText').value = p.badgeText;
-      document.getElementById('titleText').value = p.titleText;
-      document.getElementById('descText').value = p.descText;
-      document.getElementById('priceText').value = p.priceText;
+    document.getElementById('resetColorsBtn').addEventListener('click', () => {
+      applyTemplatePalette(state.template);
       render();
     });
 
-    ['format', 'template', 'bgStyle', 'titleColor', 'descColor', 'priceColor', 'badgeBgColor', 'priceBgColor', 'accentLineColor', 'badgeText', 'titleText', 'descText', 'priceText', 'noteText'].forEach(id => {
+    document.getElementById('presetSelect').addEventListener('change', e => {
+      const p = presets[e.target.value];
+      if (!p) return;
+      state.badgeText = p.badgeText ?? state.badgeText;
+      state.titleText = p.titleText ?? state.titleText;
+      state.descText = p.descText ?? state.descText;
+      state.priceText = p.priceText ?? state.priceText;
+      if (p.noteText !== undefined) state.noteText = p.noteText;
+      if (p.format) state.format = p.format;
+      if (p.template) state.template = p.template;
+      if (p.bgStyle) state.bgStyle = p.bgStyle;
+      if (Array.isArray(p.ctas)) {
+        state.ctas = p.ctas.map(c => ({ label: c.label || '', url: c.url || '' }));
+      }
+
+      if (p.colors && typeof p.colors === 'object') {
+        COLOR_KEYS.forEach(k => {
+          if (p.colors[k]) state[k] = p.colors[k];
+        });
+        syncColorInputs();
+      } else if (p.template) {
+        applyTemplatePalette(p.template);
+      }
+
+      document.getElementById('badgeText').value = state.badgeText;
+      document.getElementById('titleText').value = state.titleText;
+      document.getElementById('descText').value = state.descText;
+      document.getElementById('priceText').value = state.priceText;
+      document.getElementById('noteText').value = state.noteText;
+      document.getElementById('format').value = state.format;
+      document.getElementById('template').value = state.template;
+      document.getElementById('bgStyle').value = state.bgStyle;
+      renderCtaInputs();
+      render();
+    });
+
+    document.getElementById('template').addEventListener('change', e => {
+      state.template = e.target.value;
+      applyTemplatePalette(state.template);
+      render();
+    });
+
+    ['format', 'bgStyle', 'titleColor', 'descColor', 'priceColor', 'badgeBgColor', 'priceBgColor', 'accentLineColor', 'badgeText', 'titleText', 'descText', 'priceText', 'noteText'].forEach(id => {
       document.getElementById(id).addEventListener('input', e => {
         state[id] = e.target.value;
         render();
@@ -1052,30 +1396,55 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       URL.revokeObjectURL(url);
     });
 
-    document.getElementById('downloadPng').addEventListener('click', () => {
-      const { w, h } = dimensions[state.format];
-      const svgContent = buildSvg();
-      const img = new Image();
-      const svgBlob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(svgBlob);
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        URL.revokeObjectURL(url);
-        const pngUrl = canvas.toDataURL('image/png');
-        const a = document.createElement('a');
-        a.href = pngUrl;
-        a.download = `monveda-${state.template}-${state.format.replace(':', 'x')}.png`;
-        a.click();
-      };
-      img.src = url;
+    document.getElementById('downloadPng').addEventListener('click', async () => {
+      const btn = document.getElementById('downloadPng');
+      const prevText = btn.textContent;
+      btn.textContent = 'Generando PNG...';
+      btn.disabled = true;
+      try {
+        const { w, h } = dimensions[state.format];
+        const fontsCss = await getEmbeddedFontsCss();
+        const svgContent = buildSvg(fontsCss);
+        const svgBlob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              URL.revokeObjectURL(url);
+              const pngUrl = canvas.toDataURL('image/png');
+              const a = document.createElement('a');
+              a.href = pngUrl;
+              a.download = `monveda-${state.template}-${state.format.replace(':', 'x')}.png`;
+              a.click();
+              resolve();
+            } catch (err) {
+              URL.revokeObjectURL(url);
+              reject(err);
+            }
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('No se pudo renderizar el SVG a PNG'));
+          };
+          img.src = url;
+        });
+      } catch (err) {
+        document.getElementById('tursoStatus').textContent = 'Error al exportar PNG: ' + err.message;
+      } finally {
+        btn.textContent = prevText;
+        btn.disabled = false;
+      }
     });
 
     renderCtaInputs();
     render();
+    loadLogoBase64();
 
     // --- Integración con Turso (libSQL HTTP API) ---
     const TURSO_URL = 'https://disenosmonveda-yada12131.aws-us-east-1.turso.io/v2/pipeline';
@@ -1123,8 +1492,10 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
           template TEXT,
           bg_style TEXT,
           ctas_json TEXT,
+          colors_json TEXT,
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )`);
+        try { await tursoQuery('ALTER TABLE flyers ADD COLUMN colors_json TEXT'); } catch {}
         await tursoQuery(`CREATE TABLE IF NOT EXISTS saved_titles (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           title TEXT UNIQUE
@@ -1155,7 +1526,7 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
     }
 
     async function loadSavedFromTurso() {
-      const result = await tursoQuery('SELECT id, title, badge, description, price, note, format, template, bg_style, ctas_json FROM flyers ORDER BY id DESC LIMIT 30');
+      const result = await tursoQuery('SELECT id, title, badge, description, price, note, format, template, bg_style, ctas_json, colors_json FROM flyers ORDER BY id DESC LIMIT 30');
       const select = document.getElementById('presetSelect');
       const oldGroup = select.querySelector('optgroup[label="Guardados en Turso"]');
       if (oldGroup) oldGroup.remove();
@@ -1168,6 +1539,10 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       rows.forEach(r => {
         const val = valAt => r[valAt]?.value ?? '';
         const key = 'turso_' + val(0);
+        let parsedCtas = [];
+        try { parsedCtas = JSON.parse(val(9) || '[]'); } catch {}
+        let parsedColors = null;
+        try { parsedColors = val(10) ? JSON.parse(val(10)) : null; } catch {}
         presets[key] = {
           titleText: val(1),
           badgeText: val(2),
@@ -1176,8 +1551,9 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
           noteText: val(5),
           format: val(6) || '4:5',
           template: val(7) || 'producto',
-          bgStyle: val(8) || 'stripes',
-          ctas: JSON.parse(val(9) || '[]')
+          bgStyle: val(8) || 'impact',
+          ctas: parsedCtas,
+          colors: parsedColors
         };
         const opt = document.createElement('option');
         opt.value = key;
@@ -1344,8 +1720,11 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       const idx = document.getElementById('savedCtasSelect').value;
       if (idx === '') return;
       const item = savedCtasCache[Number(idx)];
-      if (!item?.id) return;
       const statusEl = document.getElementById('tursoStatus');
+      if (!item?.id) {
+        statusEl.textContent = 'Los links de WhatsApp se eliminan desde la sección de Generador WhatsApp.';
+        return;
+      }
       try {
         await tursoQuery('DELETE FROM saved_ctas WHERE id = ?', [item.id]);
         await loadSavedTitlesAndCtas();
@@ -1374,12 +1753,14 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       const statusEl = document.getElementById('tursoStatus');
       statusEl.textContent = 'Guardando en Turso...';
       try {
+        const colorsObj = {};
+        COLOR_KEYS.forEach(k => { colorsObj[k] = state[k]; });
         await tursoQuery(
-          'INSERT INTO flyers (title, badge, description, price, note, format, template, bg_style, ctas_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-          [state.titleText, state.badgeText, state.descText, state.priceText, state.noteText, state.format, state.template, state.bgStyle, JSON.stringify(state.ctas)]
+          'INSERT INTO flyers (title, badge, description, price, note, format, template, bg_style, ctas_json, colors_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          [state.titleText, state.badgeText, state.descText, state.priceText, state.noteText, state.format, state.template, state.bgStyle, JSON.stringify(state.ctas), JSON.stringify(colorsObj)]
         );
         await loadSavedFromTurso();
-        statusEl.textContent = 'Guardado en Turso correctamente.';
+        statusEl.textContent = 'Guardado en Turso correctamente (incluyendo colores).';
       } catch (err) {
         statusEl.textContent = 'Error al guardar: ' + err.message;
       }
