@@ -140,6 +140,81 @@
       line-height: 1.5;
       color: var(--text-muted);
     }
+    .log-panel {
+      background: #1D1517;
+      color: #F5E9EB;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .log-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: #2B1B1E;
+      border-bottom: 1px solid rgba(195, 156, 107, 0.3);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .log-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2ECC71;
+      display: inline-block;
+      box-shadow: 0 0 6px #2ECC71;
+    }
+    .log-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 6px 8px 0 8px;
+      background: #23181B;
+    }
+    .log-tab {
+      background: transparent;
+      border: none;
+      color: #B9A6AA;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 6px 6px 0 0;
+      cursor: pointer;
+    }
+    .log-tab.active {
+      background: #1D1517;
+      color: #D6B485;
+    }
+    .log-output {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 10.5px;
+      line-height: 1.45;
+      padding: 8px 10px;
+      height: 155px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+      color: #EBDDE0;
+    }
+    .log-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .log-btn {
+      background: none;
+      border: none;
+      color: #D6B485;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
     .preview-area {
       flex: 1;
       height: 100vh;
@@ -358,6 +433,24 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
     <div id="tursoStatus" style="font-size:11px; color:#6E6568; text-align:center; min-height:14px;"></div>
     <button class="btn btn-primary" id="downloadSvg">Descargar SVG Editable (para .AI)</button>
     <button class="btn btn-secondary" id="downloadPng">Descargar PNG (Alta Resolución)</button>
+
+    <div class="log-panel">
+      <div class="log-panel-header">
+        <span style="display:inline-flex; align-items:center; gap:6px;">
+          <span id="logLiveDot" class="log-live-dot"></span>
+          <span>Logs en tiempo real</span>
+        </span>
+        <div class="log-controls">
+          <button type="button" id="toggleLogPollBtn" class="log-btn">Pausar</button>
+          <button type="button" id="clearAppLogBtn" class="log-btn">Limpiar</button>
+        </div>
+      </div>
+      <div class="log-tabs">
+        <button type="button" class="log-tab active" data-log-tab="sync">Sync Git (sync.log)</button>
+        <button type="button" class="log-tab" data-log-tab="app">Actividad App</button>
+      </div>
+      <pre id="liveLogOutput" class="log-output">Iniciando visor de logs en tiempo real...</pre>
+    </div>
 
     <div class="tip">
       <strong>Tipografía y colores del logo:</strong><br>
@@ -1775,6 +1868,84 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         setTursoIndicator(false, 'Desconectado de Turso');
       }
     }, 30000);
+
+    // --- Visor de Logs en Tiempo Real (sync.log + actividad de la app) ---
+    const isLocalServer = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    let activeLogTab = 'sync';
+    let logPollingEnabled = true;
+    let lastSyncLogText = '';
+    const appLogLines = [];
+
+    function appendAppLog(msg) {
+      const now = new Date();
+      const ts = now.toTimeString().slice(0, 8);
+      appLogLines.push(`[${ts}] ${msg}`);
+      if (appLogLines.length > 150) appLogLines.shift();
+      if (activeLogTab === 'app') renderLogViewer();
+    }
+
+    function renderLogViewer() {
+      const out = document.getElementById('liveLogOutput');
+      if (!out) return;
+      const wasAtBottom = (out.scrollHeight - out.scrollTop - out.clientHeight) < 24;
+      if (activeLogTab === 'sync') {
+        if (!isLocalServer) {
+          out.textContent = 'Ejecuta Monveda Studio en local (python -m http.server 8080) junto a actualizar-monveda.bat para ver sync.log en tiempo real.';
+        } else {
+          out.textContent = lastSyncLogText || 'Esperando eventos de sync.log... (ejecuta actualizar-monveda.bat)';
+        }
+      } else {
+        out.textContent = appLogLines.join('\n') || 'Sin eventos recientes.';
+      }
+      if (wasAtBottom) out.scrollTop = out.scrollHeight;
+    }
+
+    async function pollSyncLog() {
+      if (!logPollingEnabled || !isLocalServer) return;
+      try {
+        const res = await fetch(`sync.log?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const text = await res.text();
+        if (text !== lastSyncLogText) {
+          lastSyncLogText = text.trimEnd();
+          if (activeLogTab === 'sync') renderLogViewer();
+        }
+      } catch {}
+    }
+
+    document.querySelectorAll('.log-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.log-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeLogTab = tab.dataset.logTab;
+        renderLogViewer();
+      });
+    });
+
+    document.getElementById('toggleLogPollBtn').addEventListener('click', () => {
+      logPollingEnabled = !logPollingEnabled;
+      document.getElementById('toggleLogPollBtn').textContent = logPollingEnabled ? 'Pausar' : 'Reanudar';
+      document.getElementById('logLiveDot').style.background = logPollingEnabled ? '#2ECC71' : '#C39C6B';
+      document.getElementById('logLiveDot').style.boxShadow = logPollingEnabled ? '0 0 6px #2ECC71' : 'none';
+      if (logPollingEnabled) pollSyncLog();
+    });
+
+    document.getElementById('clearAppLogBtn').addEventListener('click', () => {
+      appLogLines.length = 0;
+      renderLogViewer();
+    });
+
+    ['downloadSvg', 'downloadPng', 'saveTursoBtn', 'resetColorsBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', () => appendAppLog(`Accion ejecutada: #${id} (${state.template}, ${state.format})`));
+    });
+    document.getElementById('template').addEventListener('change', e => appendAppLog(`Plantilla cambiada a: ${e.target.value}`));
+    document.getElementById('format').addEventListener('change', e => appendAppLog(`Formato cambiado a: ${e.target.value}`));
+
+    appendAppLog('Monveda Studio iniciado.');
+    renderLogViewer();
+    pollSyncLog();
+    setInterval(pollSyncLog, 2000);
   </script>
 </body>
 </html>
