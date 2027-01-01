@@ -16,8 +16,10 @@ Generador de flyers y piezas gráficas editables para **Monveda Repostería** (`
   - Feed Vertical `4:5` (`1080×1350`)
   - Cuadrado `1:1` (`1080×1080`)
   - Story / Reel `9:16` (`1080×1920`)
-- **24 Diseños / Plantillas boutique personalizables:**
-  - Incluye estilos *Clásico Sticker*, *Tarjeta Editorial*, *Vitrina Arco*, *Polaroid Boutique*, *Menú / Sabores*, *Promo Explosiva* y 18 variaciones diferenciadas con marcos circulares, arcos invertidos, cápsulas, cintas diagonales, banners superiores, etiquetas colgantes, sellos estrella y tarjetas oscuras de lujo.
+- **25 Diseños / Plantillas boutique personalizables:**
+  - Incluye la plantilla editorial **`25. ★ Alta Repostería (Marca de Agua)`** inspirada directamente en la identidad oficial **MonVeDa Repostería** (doble marco arquitectónico, paspartú de galería, medallón de precio doble aro, frase oficial y capa independiente de marca de agua `<g id="Marca_de_Agua">`).
+  - **Marca de Agua MonVeDa** activable en cualquiera de las 25 plantillas en 3 estilos: *Sutil (Patrón Fondo)*, *Editorial Pro (Fondo + Foto)* y *Sello Logo (Fondo + Foto)*, guardada junto al diseño en Turso.
+  - Incluye también *Clásico Sticker*, *Tarjeta Editorial*, *Vitrina Arco*, *Polaroid Boutique*, *Menú / Sabores*, *Promo Explosiva* y 18 variaciones diferenciadas con marcos circulares, arcos invertidos, cápsulas, cintas diagonales, banners superiores, etiquetas colgantes, sellos estrella y tarjetas oscuras de lujo.
   - **6 selectores de color en vivo** (título, descripción, precio, fondo de etiqueta, fondo de precio y líneas/marcos) con paleta automática al cambiar de plantilla y botón *Restablecer paleta*.
   - **7 estilos de fondo:** Alto Impacto (Rosa Terracota), Gourmet Oscuro, Dorado Luxe, Bicolor Diagonal, Rayas Candy Stripes, Marfil/Crema y Rosa Palo.
 - **Llamados a la acción y Generador de Links WhatsApp:**

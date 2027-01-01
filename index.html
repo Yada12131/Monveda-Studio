@@ -202,9 +202,10 @@
         </select>
       </div>
       <div class="field">
-        <label>Diseño / Plantilla (24 estilos)</label>
+        <label>Diseño / Plantilla (25 estilos)</label>
         <select id="template">
-          <option value="producto">01. Clásico Sticker</option>
+          <option value="t25_watermark">25. ★ Alta Repostería (Marca de Agua)</option>
+          <option value="producto" selected>01. Clásico Sticker</option>
           <option value="promo">02. Tarjeta Editorial</option>
           <option value="vitrina">03. Vitrina Arco</option>
           <option value="polaroid">04. Polaroid Boutique</option>
@@ -232,10 +233,11 @@
       </div>
     </div>
 
+    <div class="row">
       <div class="field">
         <label>Fondo (Paleta Monveda)</label>
         <select id="bgStyle">
-          <option value="impact" selected>Alto Impacto (Rosa Terracota Vibrante)</option>
+          <option value="impact" selected>Alto Impacto (Rosa Terracota)</option>
           <option value="chocolate">Gourmet Oscuro (Café + Dorado)</option>
           <option value="gold_luxe">Dorado Luxe (Dorado + Terracota)</option>
           <option value="bicolor">Bicolor Diagonal (Terracota + Crema)</option>
@@ -244,6 +246,16 @@
           <option value="rose">Rosa Palo (#C97178 suave)</option>
         </select>
       </div>
+      <div class="field">
+        <label>Marca de Agua MonVeDa</label>
+        <select id="watermarkStyle">
+          <option value="none">Sin marca de agua</option>
+          <option value="subtle">Sutil (Patrón Fondo)</option>
+          <option value="editorial">Editorial Pro (Fondo + Foto)</option>
+          <option value="logo_pattern">Sello Logo (Fondo + Foto)</option>
+        </select>
+      </div>
+    </div>
 
     <div class="field">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -429,14 +441,16 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       t20:       { titleColor: '#FFFFFF', descColor: '#FFFFFF', priceColor: '#2B1B1E', badgeBgColor: '#C39C6B', priceBgColor: '#C39C6B', accentLineColor: '#C39C6B' },
       t21:       { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#C97178', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
       t22:       { titleColor: '#FFFFFF', descColor: '#FFFFFF', priceColor: '#2B1B1E', badgeBgColor: '#C39C6B', priceBgColor: '#C39C6B', accentLineColor: '#C39C6B' },
-      t23:       { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#2B1B1E', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
-      t24:       { titleColor: '#C39C6B', descColor: '#FAF7F6', priceColor: '#2B1B1E', badgeBgColor: '#C39C6B', priceBgColor: '#C39C6B', accentLineColor: '#C39C6B' }
+      t23:           { titleColor: '#2B1B1E', descColor: '#2B1B1E', priceColor: '#FFFFFF', badgeBgColor: '#2B1B1E', priceBgColor: '#C97178', accentLineColor: '#C39C6B' },
+      t24:           { titleColor: '#C39C6B', descColor: '#FAF7F6', priceColor: '#2B1B1E', badgeBgColor: '#C39C6B', priceBgColor: '#C39C6B', accentLineColor: '#C39C6B' },
+      t25_watermark: { titleColor: '#2B1B1E', descColor: '#564347', priceColor: '#FFFFFF', badgeBgColor: '#2B1B1E', priceBgColor: '#C97178', accentLineColor: '#C39C6B' }
     };
 
     const state = {
       format: '4:5',
       template: 'producto',
       bgStyle: 'impact',
+      watermarkStyle: 'none',
       ...templatePalettes.producto,
       ...presets.redvelvet,
       noteText: 'Nota: Pedidos con 24h de anticipación • Domicilios disponibles',
@@ -627,9 +641,104 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       return stripes;
     }
 
-    function buildPhoto(x, y, pw, ph, clipId, rx = 36) {
+    function buildWatermarkDefs(mode, isLightSurface) {
+      if (!mode || mode === 'none') return '';
+      const ink = isLightSurface ? '#2B1B1E' : '#FFFFFF';
+      const accent = isLightSurface ? '#C39C6B' : '#E8D2B0';
+      const rose = isLightSurface ? '#C97178' : '#F4C6CA';
+      const textOpacity = isLightSurface ? '0.09' : '0.14';
+      const logoOpacity = isLightSurface ? '0.105' : '0.15';
+
+      if (mode === 'logo_pattern') {
+        return `
+          <clipPath id="wmLogoClip1"><circle cx="88" cy="78" r="46"/></clipPath>
+          <clipPath id="wmLogoClip2"><circle cx="268" cy="208" r="46"/></clipPath>
+          <pattern id="monvedaWatermarkPat" width="360" height="260" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)">
+            <g opacity="${logoOpacity}">
+              <circle cx="88" cy="78" r="49" fill="none" stroke="${accent}" stroke-width="1.5"/>
+              <image href="${logoDataUrl}" x="42" y="32" width="92" height="92" preserveAspectRatio="xMidYMid slice" clip-path="url(#wmLogoClip1)"/>
+            </g>
+            <g opacity="${textOpacity}">
+              <text x="268" y="76" text-anchor="middle" font-size="30" fill="${ink}">
+                <tspan font-family="'Dancing Script', cursive" font-weight="700">Mon</tspan><tspan font-family="'Playfair Display', serif" font-weight="700" fill="${rose}">Ve</tspan><tspan font-family="'Playfair Display', serif" font-weight="700" fill="${accent}">Da</tspan>
+              </text>
+              <text x="268" y="94" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="9" font-weight="700" letter-spacing="4" fill="${ink}">REPOSTERÍA</text>
+              <line x1="218" y1="104" x2="256" y2="104" stroke="${accent}" stroke-width="1"/>
+              <circle cx="268" cy="104" r="2.2" fill="${rose}"/>
+              <line x1="280" y1="104" x2="318" y2="104" stroke="${accent}" stroke-width="1"/>
+            </g>
+            <g opacity="${textOpacity}">
+              <text x="88" y="206" text-anchor="middle" font-size="30" fill="${ink}">
+                <tspan font-family="'Dancing Script', cursive" font-weight="700">Mon</tspan><tspan font-family="'Playfair Display', serif" font-weight="700" fill="${rose}">Ve</tspan><tspan font-family="'Playfair Display', serif" font-weight="700" fill="${accent}">Da</tspan>
+              </text>
+              <text x="88" y="224" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="9" font-weight="700" letter-spacing="4" fill="${ink}">REPOSTERÍA</text>
+              <line x1="38" y1="234" x2="76" y2="234" stroke="${accent}" stroke-width="1"/>
+              <circle cx="88" cy="234" r="2.2" fill="${rose}"/>
+              <line x1="100" y1="234" x2="138" y2="234" stroke="${accent}" stroke-width="1"/>
+            </g>
+            <g opacity="${logoOpacity}">
+              <circle cx="268" cy="208" r="49" fill="none" stroke="${accent}" stroke-width="1.5"/>
+              <image href="${logoDataUrl}" x="222" y="162" width="92" height="92" preserveAspectRatio="xMidYMid slice" clip-path="url(#wmLogoClip2)"/>
+            </g>
+          </pattern>
+        `;
+      }
+
+      return `
+        <pattern id="monvedaWatermarkPat" width="340" height="210" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+          <g opacity="${textOpacity}">
+            <text x="170" y="64" text-anchor="middle" font-size="34" fill="${ink}">
+              <tspan font-family="'Dancing Script', cursive" font-weight="700">Mon</tspan><tspan font-family="'Playfair Display', serif" font-weight="700" fill="${rose}">Ve</tspan><tspan font-family="'Playfair Display', serif" font-weight="700" fill="${accent}">Da</tspan>
+            </text>
+            <line x1="94" y1="77" x2="118" y2="77" stroke="${accent}" stroke-width="1.2"/>
+            <text x="170" y="81" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="9.5" font-weight="700" letter-spacing="4.2" fill="${ink}">REPOSTERÍA</text>
+            <line x1="222" y1="77" x2="246" y2="77" stroke="${accent}" stroke-width="1.2"/>
+            <path d="M170,92 C167,89 162,90 162,94 C162,98 170,102 170,102 C170,102 178,98 178,94 C178,90 173,89 170,92 Z" fill="${rose}"/>
+          </g>
+          <g opacity="${textOpacity}">
+            <text x="0" y="168" text-anchor="middle" font-size="24" font-family="'Playfair Display', serif" font-style="italic" font-weight="600" fill="${ink}">@monveda.reposteria</text>
+            <text x="340" y="168" text-anchor="middle" font-size="24" font-family="'Playfair Display', serif" font-style="italic" font-weight="600" fill="${ink}">@monveda.reposteria</text>
+            <text x="170" y="168" text-anchor="middle" font-size="11" font-family="'Montserrat', sans-serif" font-weight="600" letter-spacing="3" fill="${accent}">✦ ARTESANAL ✦</text>
+          </g>
+        </pattern>
+      `;
+    }
+
+    function buildWatermarkRect(x, y, rw, rh, rx = 0, mode = state.watermarkStyle) {
+      if (!mode || mode === 'none') return '';
+      return `<g id="Marca_de_Agua"><rect x="${x}" y="${y}" width="${rw}" height="${rh}" rx="${rx}" fill="url(#monvedaWatermarkPat)"/></g>`;
+    }
+
+    function buildPhotoWatermark(x, y, pw, ph, clipId, mode = state.watermarkStyle) {
+      if (mode !== 'editorial' && mode !== 'logo_pattern') return '';
+      const cx = x + pw / 2;
+      const cy = y + ph / 2;
+      const badgeX = x + 22;
+      const badgeY = y + ph - 58;
+      return `
+        <g id="Marca_Agua_Foto" clip-path="url(#${clipId})">
+          <!-- Sello diagonal sutil sobre la fotografía -->
+          <g transform="translate(${cx}, ${cy}) rotate(-20)" opacity="0.16">
+            <text x="0" y="0" text-anchor="middle" font-size="68" fill="#FFFFFF" stroke="#2B1B1E" stroke-width="1.2" stroke-opacity="0.35">
+              <tspan font-family="'Dancing Script', cursive" font-weight="700">Mon</tspan><tspan font-family="'Playfair Display', serif" font-weight="700">VeDa</tspan>
+            </text>
+            <text x="0" y="24" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="13" font-weight="700" letter-spacing="6" fill="#FFFFFF">REPOSTERÍA</text>
+          </g>
+          <!-- Firma editorial en esquina inferior izquierda -->
+          <g transform="translate(${badgeX}, ${badgeY})">
+            <rect x="0" y="0" width="248" height="36" rx="18" fill="#2B1B1E" fill-opacity="0.58" stroke="${state.accentLineColor}" stroke-width="1.2" stroke-opacity="0.85"/>
+            <defs><clipPath id="wmMiniLogo"><circle cx="19" cy="18" r="13"/></clipPath></defs>
+            <circle cx="19" cy="18" r="14" fill="#FFFFFF"/>
+            <image href="${logoDataUrl}" x="6" y="5" width="26" height="26" preserveAspectRatio="xMidYMid slice" clip-path="url(#wmMiniLogo)"/>
+            <text x="41" y="22.5" font-family="'Montserrat', sans-serif" font-size="12.5" font-weight="700" letter-spacing="1.4" fill="#FFFFFF" opacity="0.95">MONVEDA • OFICIAL</text>
+          </g>
+        </g>
+      `;
+    }
+
+    function buildPhoto(x, y, pw, ph, clipId, rx = 36, wmMode = state.watermarkStyle) {
       if (state.photoDataUrl) {
-        return `<image href="${state.photoDataUrl}" x="${x}" y="${y}" width="${pw}" height="${ph}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>`;
+        return `<image href="${state.photoDataUrl}" x="${x}" y="${y}" width="${pw}" height="${ph}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>${buildPhotoWatermark(x, y, pw, ph, clipId, wmMode)}`;
       }
       const cx = x + pw / 2;
       const cy = y + ph / 2;
@@ -646,6 +755,7 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
           <circle cx="22" cy="-38" r="9" fill="#C97178"/>
         </g>
         <text x="${cx}" y="${cy + 110}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="700" fill="#2B1B1E">Sube aquí la foto real de tu postre</text>
+        ${buildPhotoWatermark(x, y, pw, ph, clipId, wmMode)}
       `;
     }
 
@@ -700,6 +810,127 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       const bgLayer = buildBackground(w, h);
       const descLines = wrapText(state.descText, 46);
       const badgeTextColor = getContrastText(state.badgeBgColor);
+      const isBgLight = ['cream', 'rose', 'stripes'].includes(state.bgStyle);
+
+      // PLANTILLA 25: ALTA REPOSTERÍA (MARCA DE AGUA PROFESIONAL MONVEDA)
+      if (state.template === 't25_watermark') {
+        const wmMode = state.watermarkStyle === 'none' ? 'editorial' : state.watermarkStyle;
+        const cardX = isSquare ? 48 : 52;
+        const cardY = isStory ? 72 : (isSquare ? 48 : 52);
+        const cardW = w - cardX * 2;
+        const cardH = h - cardY * 2;
+
+        const badgeY = isStory ? 188 : (isSquare ? 106 : 122);
+        const titleY = isStory ? 305 : (isSquare ? 194 : 220);
+        const titleSize = isStory ? 68 : (isSquare ? 56 : 62);
+        const divY = titleY + (isStory ? 32 : 24);
+
+        const pW = isStory ? 856 : (isSquare ? 824 : 836);
+        const pH = isStory ? 880 : (isSquare ? 375 : 535);
+        const pX = (w - pW) / 2;
+        const pY = isStory ? 380 : (isSquare ? 242 : 274);
+
+        const medalR = isStory ? 92 : (isSquare ? 74 : 82);
+        const medalX = pX + pW - 44;
+        const medalY = pY + pH - 18;
+
+        const descStartY = isStory ? 1350 : (isSquare ? 682 : 890);
+        const descStep = isStory ? 36 : 30;
+        const taglineY = isStory ? 1495 : (isSquare ? 792 : 1012);
+        const footerLineY = isStory ? 1555 : (isSquare ? 830 : 1060);
+        const ctaY = isStory ? 1620 : (isSquare ? 876 : 1122);
+        const ctaMaxW = isSquare ? (w - 435) : (isStory ? (w - 425) : (w - 410));
+        const noteY = isStory ? 1712 : (isSquare ? 962 : 1208);
+        const logoCx = isSquare ? (w - 172) : (w - 168);
+        const logoCy = isStory ? 1645 : (isSquare ? 886 : 1134);
+        const logoScale = isStory ? 1.24 : (isSquare ? 1.04 : 1.15);
+
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+  ${buildDefs(`
+    <clipPath id="t25PhotoClip"><rect x="${pX + 14}" y="${pY + 14}" width="${pW - 28}" height="${pH - 28}" rx="18"/></clipPath>
+    <clipPath id="t25CardClip"><rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="28"/></clipPath>
+    ${buildWatermarkDefs(wmMode, true)}
+  `, extraStyleCss)}
+  <g id="Fondo">
+    ${bgLayer}
+    <!-- Tarjeta Porcelana Editorial -->
+    <rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="28" fill="#FFFDFC" filter="url(#softShadow)"/>
+    <!-- Marca de Agua Oficial MonVeDa (capa independiente editable en Illustrator) -->
+    <g id="Marca_de_Agua" clip-path="url(#t25CardClip)">
+      <rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" fill="url(#monvedaWatermarkPat)"/>
+    </g>
+    <!-- Doble Marco Arquitectónico Boutique (identidad del logo) -->
+    <rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="28" fill="none" stroke="#C97178" stroke-width="2.5" opacity="0.65"/>
+    <rect x="${cardX + 14}" y="${cardY + 14}" width="${cardW - 28}" height="${cardH - 28}" rx="20" fill="none" stroke="${state.accentLineColor}" stroke-width="2"/>
+    <!-- Esquinas ornamentales minimalistas -->
+    <path d="M${cardX + 26},${cardY + 62} L${cardX + 26},${cardY + 26} L${cardX + 62},${cardY + 26}" fill="none" stroke="${state.accentLineColor}" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M${cardX + cardW - 26},${cardY + 62} L${cardX + cardW - 26},${cardY + 26} L${cardX + cardW - 62},${cardY + 26}" fill="none" stroke="${state.accentLineColor}" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M${cardX + 26},${cardY + cardH - 62} L${cardX + 26},${cardY + cardH - 26} L${cardX + 62},${cardY + cardH - 26}" fill="none" stroke="${state.accentLineColor}" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M${cardX + cardW - 26},${cardY + cardH - 62} L${cardX + cardW - 26},${cardY + cardH - 26} L${cardX + cardW - 62},${cardY + cardH - 26}" fill="none" stroke="${state.accentLineColor}" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Escaparate Fotográfico con Paspartú de Galería -->
+  <g id="Foto_Producto" filter="url(#softShadow)">
+    <rect x="${pX}" y="${pY}" width="${pW}" height="${pH}" rx="24" fill="#FFFFFF" stroke="${state.accentLineColor}" stroke-width="2"/>
+    ${buildPhoto(pX + 14, pY + 14, pW - 28, pH - 28, 't25PhotoClip', 18, wmMode)}
+    <rect x="${pX + 14}" y="${pY + 14}" width="${pW - 28}" height="${pH - 28}" rx="18" fill="none" stroke="${state.accentLineColor}" stroke-width="1.5" opacity="0.8"/>
+  </g>
+
+  <g id="Textos">
+    <!-- Cabecera Editorial con Filetes y Puntos (inspirado en logo MonVeDa) -->
+    <g id="Etiqueta_Superior">
+      <line x1="${cardX + 75}" y1="${badgeY}" x2="${w/2 - 218}" y2="${badgeY}" stroke="${state.accentLineColor}" stroke-width="1.5"/>
+      <circle cx="${cardX + 75}" cy="${badgeY}" r="3.5" fill="${state.accentLineColor}"/>
+      <line x1="${w/2 + 218}" y1="${badgeY}" x2="${cardX + cardW - 75}" y2="${badgeY}" stroke="${state.accentLineColor}" stroke-width="1.5"/>
+      <circle cx="${cardX + cardW - 75}" cy="${badgeY}" r="3.5" fill="${state.accentLineColor}"/>
+      <rect x="${w/2 - 206}" y="${badgeY - 21}" width="412" height="42" rx="21" fill="${state.badgeBgColor}" stroke="${state.accentLineColor}" stroke-width="2"/>
+      <text x="${w/2}" y="${badgeY + 7}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="17.5" font-weight="700" letter-spacing="3.5" fill="${badgeTextColor}">${escapeXml(state.badgeText)}</text>
+    </g>
+
+    <!-- Título Principal Alta Repostería -->
+    <g id="Titulo_Principal">
+      <text x="${w/2}" y="${titleY}" text-anchor="middle" font-family="'Playfair Display', serif" font-size="${titleSize}" font-weight="700" fill="${state.titleColor}">${escapeXml(state.titleText)}</text>
+      <!-- Divisor oficial •——— ♥ ———• -->
+      <line x1="${w/2 - 140}" y1="${divY}" x2="${w/2 - 22}" y2="${divY}" stroke="${state.accentLineColor}" stroke-width="1.5"/>
+      <circle cx="${w/2 - 140}" cy="${divY}" r="3" fill="${state.accentLineColor}"/>
+      <path d="M${w/2},${divY - 5} C${w/2 - 4},${divY - 10} ${w/2 - 11},${divY - 8} ${w/2 - 11},${divY - 2} C${w/2 - 11},${divY + 4} ${w/2},${divY + 10} ${w/2},${divY + 10} C${w/2},${divY + 10} ${w/2 + 11},${divY + 4} ${w/2 + 11},${divY - 2} C${w/2 + 11},${divY - 8} ${w/2 + 4},${divY - 10} ${w/2},${divY - 5} Z" fill="#C97178"/>
+      <line x1="${w/2 + 22}" y1="${divY}" x2="${w/2 + 140}" y2="${divY}" stroke="${state.accentLineColor}" stroke-width="1.5"/>
+      <circle cx="${w/2 + 140}" cy="${divY}" r="3" fill="${state.accentLineColor}"/>
+    </g>
+
+    <!-- Medallón de Precio Doble Aro -->
+    <g id="Sello_Precio" transform="translate(${medalX}, ${medalY})" filter="url(#badgeShadow)">
+      <circle cx="0" cy="0" r="${medalR + 7}" fill="#FFFFFF" stroke="${state.accentLineColor}" stroke-width="2.5"/>
+      <circle cx="0" cy="0" r="${medalR}" fill="${state.priceBgColor}"/>
+      <circle cx="0" cy="0" r="${medalR - 8}" fill="none" stroke="${state.accentLineColor}" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="0" y="${-medalR * 0.28}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="12" font-weight="700" letter-spacing="3" fill="${state.priceColor}" opacity="0.82">PRECIO</text>
+      <text x="0" y="${medalR * 0.2}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="${isSquare ? 31 : 35}" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
+    </g>
+
+    <!-- Descripción -->
+    <g id="Descripcion">
+      ${descLines.map((line, i) => `<text x="${w/2}" y="${descStartY + i * descStep}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="${isSquare ? 21 : 22}" font-weight="600" fill="${state.descColor}">${escapeXml(line)}</text>`).join('')}
+    </g>
+
+    <!-- Frase oficial de marca -->
+    <g id="Firma_Marca">
+      <text x="${w/2}" y="${taglineY}" text-anchor="middle" font-family="'Dancing Script', cursive" font-size="${isSquare ? 30 : 34}" font-weight="600" fill="${state.accentLineColor}">Endulzamos tus momentos, creamos recuerdos</text>
+      <line x1="${cardX + 55}" y1="${footerLineY}" x2="${cardX + cardW - 55}" y2="${footerLineY}" stroke="${state.accentLineColor}" stroke-width="1.2" opacity="0.45"/>
+    </g>
+
+    ${buildCtaButtons(90, ctaY, ctaMaxW)}
+    ${buildNote(90, noteY)}
+  </g>
+  <!-- Logo Oficial con doble aro dorado -->
+  <g id="Logo_Monveda" transform="translate(${logoCx}, ${logoCy}) scale(${logoScale})">
+    <defs><clipPath id="logoCircleClipT25"><circle cx="0" cy="0" r="88"/></clipPath></defs>
+    <circle cx="0" cy="0" r="97" fill="none" stroke="${state.accentLineColor}" stroke-width="2" opacity="0.7"/>
+    <circle cx="0" cy="0" r="91" fill="#FFFFFF" stroke="#C97178" stroke-width="2.5"/>
+    <image href="${logoDataUrl}" x="-88" y="-88" width="176" height="176" preserveAspectRatio="xMidYMid slice" clip-path="url(#logoCircleClipT25)"/>
+  </g>
+</svg>`;
+      }
 
       // PLANTILLA 1: CLÁSICO STICKER
       if (state.template === 'producto') {
@@ -715,9 +946,10 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
 
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="36"/></clipPath>`, extraStyleCss)}
+  ${buildDefs(`<clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="36"/></clipPath>${buildWatermarkDefs(state.watermarkStyle, isBgLight)}`, extraStyleCss)}
   <g id="Fondo">
     ${bgLayer}
+    ${buildWatermarkRect(0, 0, w, h, 0)}
     <circle cx="${w/2}" cy="${photoY + photoH/2}" r="${photoW*0.68}" fill="url(#glowGrad)"/>
     <rect x="26" y="26" width="${w - 52}" height="${h - 52}" rx="30" fill="none" stroke="${state.accentLineColor}" stroke-width="3"/>
     <rect x="36" y="36" width="${w - 72}" height="${h - 72}" rx="24" fill="none" stroke="${state.accentLineColor}" stroke-width="1" opacity="0.5"/>
@@ -770,10 +1002,11 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
 
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="24"/></clipPath>`, extraStyleCss)}
+  ${buildDefs(`<clipPath id="photoClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="24"/></clipPath>${buildWatermarkDefs(state.watermarkStyle, true)}`, extraStyleCss)}
   <g id="Fondo">${bgLayer}${buildDecorations(w, h)}</g>
   <g id="Tarjeta_Editorial" filter="url(#softShadow)">
     <rect x="${cardX}" y="${cardY}" width="${cardW}" height="${cardH}" rx="36" fill="#FFFFFF" stroke="${state.accentLineColor}" stroke-width="3.5"/>
+    ${buildWatermarkRect(cardX, cardY, cardW, cardH, 36)}
   </g>
   <g id="Marco_Trasero" transform="rotate(-1.8 ${w/2} ${photoY + photoH/2})">
     <rect x="${photoX - 6}" y="${photoY - 6}" width="${photoW + 12}" height="${photoH + 12}" rx="28" fill="${state.accentLineColor}" opacity="0.25"/>
@@ -811,9 +1044,10 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
 
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="polClip"><rect x="${polX + imgPad}" y="${polY + imgPad}" width="${polW - imgPad*2}" height="${imgH}" rx="12"/></clipPath>`, extraStyleCss)}
+  ${buildDefs(`<clipPath id="polClip"><rect x="${polX + imgPad}" y="${polY + imgPad}" width="${polW - imgPad*2}" height="${imgH}" rx="12"/></clipPath>${buildWatermarkDefs(state.watermarkStyle, isBgLight)}`, extraStyleCss)}
   <g id="Fondo">
     ${bgLayer}
+    ${buildWatermarkRect(0, 0, w, h, 0)}
     <circle cx="${w/2}" cy="${polY + polH/2}" r="${polW*0.65}" fill="url(#glowGrad)"/>
     ${buildDecorations(w, h)}
   </g>
@@ -856,10 +1090,11 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         const r = isStory ? 270 : (isSquare ? 175 : 230);
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="circleClip"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>`, extraStyleCss)}
+  ${buildDefs(`<clipPath id="circleClip"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>${buildWatermarkDefs(state.watermarkStyle, true)}`, extraStyleCss)}
   <g id="Fondo">
     ${bgLayer}
     <rect x="40" y="40" width="${w - 80}" height="${h - 80}" rx="32" fill="#FFFFFF" opacity="0.95" filter="url(#softShadow)"/>
+    ${buildWatermarkRect(40, 40, w - 80, h - 80, 32)}
     <rect x="52" y="52" width="${w - 104}" height="${h - 104}" rx="24" fill="none" stroke="${state.accentLineColor}" stroke-width="2.5"/>
     ${buildDecorations(w, h)}
   </g>
@@ -883,8 +1118,8 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       <rect x="${cx - 150}" y="${cy + r + 158}" width="300" height="68" rx="34" fill="${state.priceBgColor}" stroke="${state.accentLineColor}" stroke-width="3"/>
       <text x="${cx}" y="${cy + r + 205}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="40" font-weight="800" fill="${state.priceColor}">${escapeXml(state.priceText)}</text>
     </g>
-    ${buildCtaButtons(75, h - 135, w - 380)}
-    ${buildNote(75, h - 62)}
+    ${buildCtaButtons(75, h - 140, w - 385)}
+    ${buildNote(75, h - 70)}
   </g>
   ${buildLogoSvg(w - 165, h - 180, 1.25)}
 </svg>`;
@@ -898,9 +1133,10 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         const photoY = isStory ? 410 : (isSquare ? 250 : 270);
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="expClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="40"/></clipPath>`, extraStyleCss)}
+  ${buildDefs(`<clipPath id="expClip"><rect x="${photoX}" y="${photoY}" width="${photoW}" height="${photoH}" rx="40"/></clipPath>${buildWatermarkDefs(state.watermarkStyle, isBgLight)}`, extraStyleCss)}
   <g id="Fondo">
     ${bgLayer}
+    ${buildWatermarkRect(0, 0, w, h, 0)}
     <circle cx="${w/2}" cy="${photoY + photoH/2}" r="440" fill="url(#glowGrad)"/>
     ${buildDecorations(w, h)}
   </g>
@@ -927,8 +1163,8 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
     <g id="Descripcion">
       ${descLines.map((line, i) => `<text x="${w/2}" y="${photoY + photoH + 58 + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="23" font-weight="700" fill="${state.descColor}">${escapeXml(line)}</text>`).join('')}
     </g>
-    ${buildCtaButtons(75, h - 135, w - 380)}
-    ${buildNote(75, h - 62)}
+    ${buildCtaButtons(75, h - 140, w - 385)}
+    ${buildNote(75, h - 70)}
   </g>
   ${buildLogoSvg(w - 165, h - 180, 1.35)}
 </svg>`;
@@ -1118,13 +1354,14 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
           ? `<rect x="${pX}" y="${pY}" width="${pW}" height="${pH + 44}" rx="12" fill="#FFFFFF"/>${buildPhoto(pX + 28, pY + 28, pW - 56, pH - 95, 'varClip', 8)}`
           : buildPhoto(pX, pY, pW, pH, 'varClip', v.frame === 'circle' ? pW / 2 : (v.frame === 'square' ? 8 : 28));
 
+        const varIsLightSurface = v.cardBg === 'none' ? isBgLight : (v.cardBg !== '#2B1B1E' && v.cardBg !== '#C97178');
         return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(clipDef, extraStyleCss)}
+  ${buildDefs(clipDef + buildWatermarkDefs(state.watermarkStyle, varIsLightSurface), extraStyleCss)}
   <g id="Fondo">
     ${bgLayer}
     <circle cx="${w/2}" cy="${pY + pH/2}" r="${Math.max(pW, pH)*0.65}" fill="url(#glowGrad)"/>
-    ${v.cardBg !== 'none' ? `<rect x="44" y="44" width="${w - 88}" height="${h - 88}" rx="${v.frame === 'square' ? 12 : 34}" fill="${v.cardBg}" filter="url(#softShadow)"/>` : ''}
+    ${v.cardBg !== 'none' ? `<rect x="44" y="44" width="${w - 88}" height="${h - 88}" rx="${v.frame === 'square' ? 12 : 34}" fill="${v.cardBg}" filter="url(#softShadow)"/>${buildWatermarkRect(44, 44, w - 88, h - 88, v.frame === 'square' ? 12 : 34)}` : buildWatermarkRect(0, 0, w, h, 0)}
     ${cardExtras}
     <rect x="28" y="28" width="${w - 56}" height="${h - 56}" rx="${v.frame === 'square' ? 14 : 32}" fill="none" stroke="${state.accentLineColor}" stroke-width="3"/>
     ${buildDecorations(w, h)}
@@ -1143,8 +1380,8 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
     <g id="Descripcion">
       ${descLines.map((line, i) => `<text x="${w/2}" y="${descStartY + i * 32}" text-anchor="middle" font-family="'Montserrat', sans-serif" font-size="22" font-weight="600" fill="${state.descColor}">${escapeXml(line)}</text>`).join('')}
     </g>
-    ${buildCtaButtons(75, h - 135, w - 380)}
-    ${buildNote(75, h - 62)}
+    ${buildCtaButtons(75, h - 140, w - 385)}
+    ${buildNote(75, h - 70)}
   </g>
   ${buildLogoSvg(w - 165, h - 180, 1.3)}
 </svg>`;
@@ -1165,9 +1402,10 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
 
       return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
-  ${buildDefs(`<clipPath id="archClip"><path d="${archPath}"/></clipPath>`, extraStyleCss)}
+  ${buildDefs(`<clipPath id="archClip"><path d="${archPath}"/></clipPath>${buildWatermarkDefs(state.watermarkStyle, isBgLight)}`, extraStyleCss)}
   <g id="Fondo">
     ${bgLayer}
+    ${buildWatermarkRect(0, 0, w, h, 0)}
     <circle cx="${w/2}" cy="${archY + archH/2}" r="${archW*0.65}" fill="url(#glowGrad)"/>
     <rect x="36" y="36" width="${w - 72}" height="${h - 72}" rx="20" fill="none" stroke="${state.accentLineColor}" stroke-width="2.5"/>
     ${buildDecorations(w, h)}
@@ -1345,6 +1583,7 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
         COLOR_KEYS.forEach(k => {
           if (p.colors[k]) state[k] = p.colors[k];
         });
+        if (p.colors.watermarkStyle) state.watermarkStyle = p.colors.watermarkStyle;
         syncColorInputs();
       } else if (p.template) {
         applyTemplatePalette(p.template);
@@ -1358,17 +1597,22 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       document.getElementById('format').value = state.format;
       document.getElementById('template').value = state.template;
       document.getElementById('bgStyle').value = state.bgStyle;
+      document.getElementById('watermarkStyle').value = state.watermarkStyle;
       renderCtaInputs();
       render();
     });
 
     document.getElementById('template').addEventListener('change', e => {
       state.template = e.target.value;
+      if (state.template === 't25_watermark' && state.watermarkStyle === 'none') {
+        state.watermarkStyle = 'editorial';
+        document.getElementById('watermarkStyle').value = 'editorial';
+      }
       applyTemplatePalette(state.template);
       render();
     });
 
-    ['format', 'bgStyle', 'titleColor', 'descColor', 'priceColor', 'badgeBgColor', 'priceBgColor', 'accentLineColor', 'badgeText', 'titleText', 'descText', 'priceText', 'noteText'].forEach(id => {
+    ['format', 'bgStyle', 'watermarkStyle', 'titleColor', 'descColor', 'priceColor', 'badgeBgColor', 'priceBgColor', 'accentLineColor', 'badgeText', 'titleText', 'descText', 'priceText', 'noteText'].forEach(id => {
       document.getElementById(id).addEventListener('input', e => {
         state[id] = e.target.value;
         render();
@@ -1754,7 +1998,7 @@ Quiero cotizar el paquete #2 &amp; envío</textarea>
       const statusEl = document.getElementById('tursoStatus');
       statusEl.textContent = 'Guardando en Turso...';
       try {
-        const colorsObj = {};
+        const colorsObj = { watermarkStyle: state.watermarkStyle };
         COLOR_KEYS.forEach(k => { colorsObj[k] = state[k]; });
         await tursoQuery(
           'INSERT INTO flyers (title, badge, description, price, note, format, template, bg_style, ctas_json, colors_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
